@@ -20,16 +20,33 @@
   }
 
   /* ---------- boundary: fetch, then normalize every listen into one shape ---------- */
+  // ListenBrainz sometimes answers browsers with a bot-check page that has no CORS header, so a
+  // live fetch can fail. Then use the copy the deploy workflow saves every 15 minutes (scripts/snapshot.mjs).
+  let snapshot;
+  const SNAPSHOT_FRESH = 10 * 60_000;
+  function fromSnapshot(path) {
+    snapshot ||= fetch("data/listenbrainz.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)));
+    return snapshot.then(({ fetchedAt, responses }) => {
+      const body = responses[path];
+      if (!body) throw new Error(`no snapshot for ${path}`);
+      // An old "playing now" would claim a song that has finished; leave it to the latest listen instead.
+      if (path.endsWith("/playing-now") && Date.now() - fetchedAt > SNAPSHOT_FRESH) return { payload: {} };
+      return body;
+    });
+  }
+
   const requests = new Map();
   function lb(path) {
     const url = API + path.replace("{user}", USER);
     const hit = requests.get(url);
     if (hit && Date.now() - hit.at < TTL) return hit.req;
-    const req = fetch(url).then((r) => {
-      if (r.status === 204) return { payload: {} };
-      if (!r.ok) throw new Error(`listenbrainz ${r.status}`);
-      return r.json();
-    });
+    const req = fetch(url)
+      .then((r) => {
+        if (r.status === 204) return { payload: {} };
+        if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw new Error(`listenbrainz ${r.status}`);
+        return r.json();
+      })
+      .catch(() => fromSnapshot(path));
     req.catch(() => requests.delete(url));
     requests.set(url, { at: Date.now(), req });
     return req;

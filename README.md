@@ -26,6 +26,10 @@ python3 serve.py 8000
 
 Then open http://localhost:8000. `serve.py` is a tiny static server that supports seeking in the background music (Python's built-in server doesn't).
 
+## Music stats
+
+The music stats come live from ListenBrainz. ListenBrainz sometimes answers browsers with a bot check instead of data, so a GitHub Action also saves my stats every 15 minutes (`scripts/snapshot.mjs`), and the site falls back to that copy.
+
 ## Files
 
 | File | What it does |
@@ -35,5 +39,7 @@ Then open http://localhost:8000. `serve.py` is a tiny static server that support
 | `app.js` | Windows, dock, sheets, settings, and the night sky |
 | `bgm.js` | Background music player |
 | `music.js` | ListenBrainz music stats |
+| `scripts/snapshot.mjs` | Saves a copy of the stats for the deploy |
+| `.github/workflows/deploy.yml` | Deploys the site and refreshes the stats every 15 minutes |
 
 The art is original. The song belongs to its rights holders.
