@@ -199,7 +199,8 @@ function renderNotes(box) {
   postsReq ||= fetch("data/posts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : []));
   const list = (posts) => {
     box.innerHTML = posts.length
-      ? `<p class="notes-intro dim">things i can't stop thinking about, written down before they fade.</p>
+      ? `${localStorage.getItem("comet.writeToken") ? `<button type="button" class="mono inline notes-write" data-open="write">✎ write</button>` : ""}
+         <p class="notes-intro dim">things i can't stop thinking about, written down before they fade.</p>
          <ol class="post-list">${posts.map((p, i) => `
            <li><button type="button" class="post-card" data-post="${i}">
              <span class="meta">${postDate(p.date)}</span>

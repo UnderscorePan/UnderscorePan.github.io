@@ -30,14 +30,16 @@ Then open http://localhost:8000. `serve.py` is a tiny static server that support
 
 ## Writing a post
 
-Posts are Markdown files in [`posts/`](posts/). To add one, no tools needed:
+**From the site (easiest):** open https://underscorepan.github.io/#write. The writing desk has a live preview, image uploads, drafts, editing and deleting. It saves posts straight into this repo through GitHub, so it only works with my own GitHub key:
 
-1. On GitHub, open the `posts` folder and choose **Add file → Create new file**.
-2. Name it `YYYY-MM-DD-short-name.md`, for example `2026-12-20-bibbidiba-on-loop.md`.
-3. Copy the header from [`posts/_template.md`](posts/_template.md), change the title, date and tags, and write below it.
-4. Choose **Commit changes**. The site rebuilds itself and the post shows up in about a minute.
+1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to **only this repository** and **Contents: read and write**, nothing else, and an expiry date.
+2. Paste it into the writing desk once per device. It's stored only in that browser; **lock** forgets it.
 
-Files whose names start with `_` are drafts and are never published. Put post images in `assets/posts/`.
+Anyone else who finds the page can look, but GitHub refuses their saves.
+
+**From GitHub:** add a Markdown file to [`posts/`](posts/) named `YYYY-MM-DD-short-name.md`, starting with the header from [`posts/_template.md`](posts/_template.md).
+
+Either way the site rebuilds itself and the post is live in about a minute. Files whose names start with `_` are drafts and are never published. Post images live in `assets/posts/`.
 
 ## Music stats
 
@@ -53,6 +55,8 @@ The music stats come live from ListenBrainz. ListenBrainz sometimes answers brow
 | `bgm.js` | Background music player |
 | `music.js` | ListenBrainz music stats |
 | `posts/` | Hyperfixation posts, one Markdown file each |
+| `write.js` | The private writing desk at `#write` |
+| `scripts/markdown.mjs` | The post format, shared by the build and the writing desk |
 | `scripts/posts.mjs` | Builds the posts into the site on deploy |
 | `scripts/snapshot.mjs` | Saves a copy of the stats for the deploy |
 | `.github/workflows/deploy.yml` | Deploys the site and refreshes the stats every 15 minutes |
