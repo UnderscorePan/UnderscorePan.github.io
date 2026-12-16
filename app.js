@@ -1,0 +1,686 @@
+const $ = (sel, root = document) => root.querySelector(sel);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isNarrow = () => innerWidth <= 720;
+
+const store = {
+  get: (k, d) => JSON.parse(localStorage.getItem("comet." + k) ?? JSON.stringify(d)),
+  set: (k, v) => localStorage.setItem("comet." + k, JSON.stringify(v)),
+};
+const settings = store.get("settings", { comets: true, trail: true, twinkle: true });
+const stats = store.get("stats", { visits: 0, comets: 0, wishes: 0 });
+stats.visits++;
+
+/* ---------- registry: every <template data-win> is a window ---------- */
+const registry = new Map(
+  [...document.querySelectorAll("template[data-win]")].map((t) => {
+    const [w, h] = t.dataset.size.split("x").map(Number);
+    return [t.dataset.win, { template: t, title: t.dataset.title, icon: t.dataset.icon, color: t.dataset.color, place: t.dataset.place, resizable: t.dataset.resize !== "fixed", w, h }];
+  })
+);
+
+const desktop = $("#desktop");
+const openWindows = new Map();
+const lastRect = new Map();
+let topZ = 10;
+
+for (const [id, win] of registry) {
+  if (win.place === "dock") {
+    $("#dock-tabs").insertAdjacentHTML("beforeend",
+      `<button class="dock-tab" data-open="${id}" style="--tab:${win.color}"><svg><use href="#${win.icon}"/></svg>${win.title}</button>`);
+  } else if (win.place === "desk") {
+    $("#desk-icons").insertAdjacentHTML("beforeend",
+      `<button class="desk-icon" data-open="${id}"><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
+  }
+}
+
+function buildSheets(body) {
+  const sheets = [...body.querySelectorAll(":scope > .sheet")];
+  if (!sheets.length) return;
+  body.classList.add("has-sheets");
+  sheets.forEach((sheet, i) => {
+    const content = document.createElement("div");
+    content.className = "sheet-content";
+    content.append(...sheet.childNodes);
+    sheet.innerHTML = `<button class="sheet-tab" type="button"><span class="num">sheet ${i + 1}</span>${sheet.dataset.label}<span class="rule"></span><span class="pull">pull ↑</span></button>`;
+    sheet.append(content);
+    sheet.classList.toggle("is-active", i === 0);
+    $(".sheet-tab", sheet).addEventListener("click", () => {
+      sheets.forEach((s) => s.classList.toggle("is-active", s === sheet));
+    });
+  });
+}
+
+function placeFor(id, win) {
+  if (lastRect.has(id)) return lastRect.get(id);
+  const n = openWindows.size;
+  const w = Math.min(win.w, desktop.clientWidth - 40);
+  const h = Math.min(win.h, desktop.clientHeight - 40);
+  const x = Math.max(10, (desktop.clientWidth - w) / 2 - 60 + n * 28);
+  const y = Math.max(10, (desktop.clientHeight - h) / 2 - 20 + n * 24);
+  return { x, y, w, h };
+}
+
+function openWin(id) {
+  const win = registry.get(id);
+  if (!win) return;
+  if (openWindows.has(id)) return focusWin(id);
+
+  const el = document.createElement("section");
+  el.className = "win";
+  el.dataset.id = id;
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-label", win.title);
+  el.style.setProperty("--tab", win.color);
+  el.innerHTML = `
+    <header class="win-bar">
+      <div class="win-tab" title="Drag this tab to move the window"><span class="grip" aria-hidden="true"></span><svg><use href="#${win.icon}"/></svg><h2>${win.title}</h2></div>
+      <div class="win-shoulder">
+        <button class="win-btn max" type="button" aria-label="Maximize window">□</button>
+        <button class="win-btn close" type="button" aria-label="Close window">✕</button>
+      </div>
+    </header>
+    <div class="win-frame"><div class="win-body"></div></div>
+    ${win.resizable ? `<span class="win-grip" title="Drag to resize · double-click to reset"></span>` : ""}`;
+  const body = $(".win-body", el);
+  body.append(win.template.content.cloneNode(true));
+  buildSheets(body);
+
+  const r = placeFor(id, win);
+  Object.assign(el.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" });
+
+  $(".close", el).addEventListener("click", () => closeWin(id));
+  $(".max", el).addEventListener("click", () => el.classList.toggle("is-max"));
+  el.addEventListener("pointerdown", () => focusWin(id));
+  makeDraggable(el, $(".win-tab", el));
+  if (win.resizable) makeResizable(el, $(".win-grip", el), win);
+
+  desktop.append(el);
+  openWindows.set(id, el);
+  onOpen[id]?.(el);
+  focusWin(id);
+}
+
+function focusWin(id) {
+  const el = openWindows.get(id);
+  if (!el) return;
+  el.style.zIndex = ++topZ;
+  for (const w of openWindows.values()) w.classList.toggle("is-focused", w === el);
+  if (location.hash.slice(1) !== id) history.replaceState(null, "", "#" + id);
+  syncDock();
+}
+
+function closeWin(id) {
+  const el = openWindows.get(id);
+  if (!el) return;
+  lastRect.set(id, { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+  openWindows.delete(id);
+  el.classList.add("is-closing");
+  el.addEventListener("animationend", () => el.remove(), { once: true });
+  if (reduceMotion) el.remove();
+  const next = [...openWindows.keys()].at(-1);
+  next ? focusWin(next) : history.replaceState(null, "", location.pathname);
+  syncDock();
+}
+
+function syncDock() {
+  document.querySelectorAll(".dock-tab").forEach((b) => b.classList.toggle("is-open", openWindows.has(b.dataset.open)));
+}
+
+function makeDraggable(el, handle) {
+  handle.addEventListener("pointerdown", (e) => {
+    if (isNarrow() || el.classList.contains("is-max")) return;
+    const dx = e.clientX - el.offsetLeft;
+    const dy = e.clientY - el.offsetTop;
+    handle.setPointerCapture(e.pointerId);
+    const move = (ev) => {
+      const x = Math.min(Math.max(ev.clientX - dx, 80 - el.offsetWidth), desktop.clientWidth - 80);
+      const y = Math.min(Math.max(ev.clientY - dy, 0), desktop.clientHeight - 40);
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", () => handle.removeEventListener("pointermove", move), { once: true });
+  });
+}
+
+// The smallest a window may get is 60% of its designed size; its content scrolls below that.
+function makeResizable(el, grip, win) {
+  const minW = Math.max(260, Math.round(win.w * 0.6));
+  const minH = Math.max(180, Math.round(win.h * 0.6));
+  const fit = (v, min, room) => Math.max(min, Math.min(v, room));
+  const size = (w, h) => {
+    el.style.width = fit(w, minW, desktop.clientWidth - el.offsetLeft - 4) + "px";
+    el.style.height = fit(h, minH, desktop.clientHeight - el.offsetTop - 4) + "px";
+  };
+  grip.addEventListener("pointerdown", (e) => {
+    if (isNarrow() || el.classList.contains("is-max")) return;
+    e.preventDefault();
+    const dx = e.clientX - el.offsetWidth;
+    const dy = e.clientY - el.offsetHeight;
+    grip.setPointerCapture(e.pointerId);
+    el.classList.add("is-resizing");
+    const move = (ev) => size(ev.clientX - dx, ev.clientY - dy);
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("lostpointercapture", () => {
+      grip.removeEventListener("pointermove", move);
+      el.classList.remove("is-resizing");
+    }, { once: true });
+  });
+  grip.addEventListener("dblclick", () => size(win.w, win.h));
+}
+
+document.addEventListener("click", (e) => {
+  const opener = e.target.closest("[data-open]");
+  if (opener) openWin(opener.dataset.open);
+});
+addEventListener("hashchange", () => openWin(location.hash.slice(1)));
+addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  const top = [...openWindows.entries()].sort((a, b) => b[1].style.zIndex - a[1].style.zIndex)[0];
+  if (top) closeWin(top[0]);
+});
+
+/* ---------- per-window behavior ---------- */
+const WISHES = [
+  "a comet heard you. it's on its way ☄",
+  "your wish was caught in a tail of stardust ✦",
+  "granted, probably. the stars are busy tonight.",
+  "today you will be a little bit cuter than yesterday ★",
+  "the universe says: ship it.",
+  "wish received. please allow 3–5 light years.",
+  "something bright is coming your way ✧",
+];
+
+const onOpen = {
+  welcome(el) {
+    if (reduceMotion) $(".big-comet", el).pauseAnimations();
+  },
+  wish(el) {
+    $("#wish-btn", el).addEventListener("click", () => {
+      $("#wish-out", el).textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+      stats.wishes++;
+      saveStats();
+      sky.launch(true);
+    });
+  },
+  stats(el) {
+    const render = () => {
+      $("#stat-visits", el).textContent = stats.visits;
+      $("#stat-comets", el).textContent = stats.comets;
+      $("#stat-wishes", el).textContent = stats.wishes;
+    };
+    render();
+    const timer = setInterval(() => (el.isConnected ? render() : clearInterval(timer)), 1000);
+  },
+  settings(el) {
+    const form = $("#settings", el);
+    for (const input of form.elements) input.checked = settings[input.name];
+    form.addEventListener("change", (e) => {
+      settings[e.target.name] = e.target.checked;
+      store.set("settings", settings);
+    });
+  },
+};
+
+function saveStats() { store.set("stats", stats); }
+saveStats();
+
+/* ---------- sky: real-feeling starlight, a structured Milky Way, a sleeping city, and constellations under the cursor ---------- */
+const sky = (() => {
+  const canvas = $("#sky");
+  const ctx = canvas.getContext("2d");
+  const PARALLAX = 14;
+  const LINK_RADIUS = 170;
+  // Star colours by temperature, weighted like a real sky: mostly white, some blue, a few warm giants.
+  const TEMPS = [
+    { rgb: "170,200,255", w: 0.22 }, { rgb: "215,230,255", w: 0.3 }, { rgb: "255,255,255", w: 0.26 },
+    { rgb: "255,240,215", w: 0.13 }, { rgb: "255,205,150", w: 0.07 }, { rgb: "255,160,120", w: 0.02 },
+  ];
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+  const pickTemp = () => {
+    let r = Math.random();
+    for (let i = 0; i < TEMPS.length; i++) if ((r -= TEMPS[i].w) <= 0) return i;
+    return 0;
+  };
+
+  let W = 0, H = 0, dpr = 1;
+  let backdrop, skyline, stars = [], bright = [], beacons = [];
+  const meteors = [];
+  let nextMeteor = rand(2500, 5000);
+  const look = { x: 0, y: 0, tx: 0, ty: 0 };
+  const pointer = { x: -1e4, y: -1e4, presence: 0, target: 0 };
+
+  function layer(w, h, scale = dpr) {
+    const c = document.createElement("canvas");
+    c.width = Math.ceil(w * scale);
+    c.height = Math.ceil(h * scale);
+    const g = c.getContext("2d");
+    g.scale(scale, scale);
+    return [c, g];
+  }
+
+  /* value noise + fbm, for the Milky Way's clouds and dust */
+  const PERM = Uint8Array.from({ length: 512 }, (_, i) => i);
+  for (let i = 255; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [PERM[i], PERM[j]] = [PERM[j], PERM[i]]; }
+  for (let i = 0; i < 256; i++) PERM[i + 256] = PERM[i];
+  const fade = (t) => t * t * (3 - 2 * t);
+  function noise(x, y) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const h = (a, b) => PERM[(PERM[(a & 255)] + (b & 255)) & 511] / 255;
+    const u = fade(xf), v = fade(yf);
+    const top = h(xi, yi) + (h(xi + 1, yi) - h(xi, yi)) * u;
+    const bot = h(xi, yi + 1) + (h(xi + 1, yi + 1) - h(xi, yi + 1)) * u;
+    return top + (bot - top) * v;
+  }
+  function fbm(x, y, oct = 5) {
+    let s = 0, a = 0.5, f = 1, n = 0;
+    for (let i = 0; i < oct; i++) { s += a * noise(x * f, y * f); n += a; a *= 0.5; f *= 2.03; }
+    return s / n;
+  }
+
+  /* star sprites: a soft core with a halo, and lens spikes for the brightest */
+  const sprites = TEMPS.map(({ rgb }) => {
+    const [c, g] = layer(64, 64, 1);
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, "rgba(255,255,255,0.85)");
+    grd.addColorStop(0.08, `rgba(${rgb},0.7)`);
+    grd.addColorStop(0.22, `rgba(${rgb},0.22)`);
+    grd.addColorStop(0.5, `rgba(${rgb},0.06)`);
+    grd.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = grd;
+    g.fillRect(0, 0, 64, 64);
+    return c;
+  });
+  const spikes = TEMPS.map(({ rgb }) => {
+    const [c, g] = layer(128, 128, 1);
+    g.translate(64, 64);
+    g.rotate(0.21);
+    for (const [len, wid, a] of [[64, 1.6, 0.85], [30, 1, 0.35]]) {
+      for (let k = 0; k < 2; k++) {
+        g.save();
+        g.rotate(k * Math.PI / 2 + (len === 30 ? Math.PI / 4 : 0));
+        const grd = g.createLinearGradient(-len, 0, len, 0);
+        grd.addColorStop(0, `rgba(${rgb},0)`);
+        grd.addColorStop(0.5, `rgba(${rgb},${a})`);
+        grd.addColorStop(1, `rgba(${rgb},0)`);
+        g.fillStyle = grd;
+        g.beginPath();
+        g.moveTo(-len, 0); g.lineTo(0, -wid); g.lineTo(len, 0); g.lineTo(0, wid);
+        g.fill();
+        g.restore();
+      }
+    }
+    return c;
+  });
+
+  function paintBackdrop() {
+    const m = PARALLAX * 2;
+    const w = W + m * 2, h = H + m * 2;
+    const [c, g] = layer(w, h);
+
+    const night = g.createLinearGradient(0, 0, 0, h);
+    night.addColorStop(0, "#02030b");
+    night.addColorStop(0.5, "#040922");
+    night.addColorStop(0.8, "#0a1645");
+    night.addColorStop(1, "#1a2c72");
+    g.fillStyle = night;
+    g.fillRect(0, 0, w, h);
+
+    // Milky Way, rendered from noise at low resolution then smoothed up: clouds, knots and dust lanes.
+    const ax = -w * 0.08, ay = h * 0.98, bx = w * 1.08, by = -h * 0.02;
+    const len = Math.hypot(bx - ax, by - ay);
+    const ux = (bx - ax) / len, uy = (by - ay) / len;
+    const band = Math.min(w, h) * 0.2;
+    const S = 3;
+    const lw = Math.ceil(w / S), lh = Math.ceil(h / S);
+    const img = new ImageData(lw, lh);
+    const scale = 3.2 / Math.min(w, h);
+    for (let py = 0; py < lh; py++) {
+      for (let px = 0; px < lw; px++) {
+        const x = px * S, y = py * S;
+        const rx = x - ax, ry = y - ay;
+        const t = (rx * ux + ry * uy) / len;
+        const d = rx * -uy + ry * ux;
+        const wob = (fbm(t * 3.1, 7.3, 3) - 0.5) * band * 0.9;
+        const dn = (d - wob) / band;
+        const profile = Math.exp(-dn * dn * 1.6);
+        if (profile < 0.01) continue;
+        const n = fbm(x * scale, y * scale);
+        const fine = fbm(x * scale * 3.2 + 11, y * scale * 3.2 - 4, 4);
+        const core = Math.exp(-((t - 0.52) ** 2) * 9);
+        let glow = profile * (0.25 + 1.15 * n * n) * (0.55 + 0.45 * fine) * (0.6 + 0.6 * core);
+        const lane = Math.exp(-(((dn - 0.08 - (fine - 0.5) * 0.5) / 0.16) ** 2)) * Math.min(1, Math.max(0, (n - 0.38) * 3));
+        glow *= 1 - 0.8 * lane;
+        const warm = core * Math.exp(-dn * dn * 3) * 0.8;
+        const i = (py * lw + px) * 4;
+        img.data[i] = 120 + 135 * warm;
+        img.data[i + 1] = 150 + 70 * warm + 20 * fine;
+        img.data[i + 2] = 255 - 70 * warm;
+        img.data[i + 3] = Math.min(255, glow * 110);
+      }
+    }
+    const [low, lg] = layer(lw, lh, 1);
+    lg.putImageData(img, 0, 0);
+    g.globalCompositeOperation = "lighter";
+    g.imageSmoothingQuality = "high";
+    g.drawImage(low, 0, 0, w, h);
+
+    // Unresolved stars, clustered where the Milky Way's clouds are dense.
+    const dust = Math.round((w * h) / 140);
+    for (let i = 0; i < dust; i++) {
+      const x = Math.random() * w, y = Math.random() * h;
+      const rx = x - ax, ry = y - ay;
+      const dn = (rx * -uy + ry * ux) / band;
+      const dens = 0.25 + 0.75 * Math.exp(-dn * dn * 1.6) * fbm(x * scale, y * scale) * 1.6;
+      if (Math.random() > dens) continue;
+      const b = Math.random() ** 2.2;
+      g.globalAlpha = 0.12 + b * 0.55;
+      g.fillStyle = `rgb(${TEMPS[pickTemp()].rgb})`;
+      const s = 0.5 + b * 0.7;
+      g.fillRect(x, y, s, s);
+    }
+    g.globalAlpha = 1;
+
+    // Airglow and the city's light dome along the horizon.
+    const air = g.createLinearGradient(0, h, 0, h * 0.5);
+    air.addColorStop(0, "rgba(90,140,255,0.32)");
+    air.addColorStop(0.18, "rgba(90,200,255,0.1)");
+    air.addColorStop(0.35, "rgba(120,110,255,0.04)");
+    air.addColorStop(1, "rgba(80,120,255,0)");
+    g.fillStyle = air;
+    g.fillRect(0, 0, w, h);
+    const dome = g.createRadialGradient(w * 0.62, h * 1.05, 0, w * 0.62, h * 1.05, w * 0.55);
+    dome.addColorStop(0, "rgba(140,200,255,0.22)");
+    dome.addColorStop(0.4, "rgba(110,150,255,0.08)");
+    dome.addColorStop(1, "rgba(110,150,255,0)");
+    g.fillStyle = dome;
+    g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "source-over";
+    return c;
+  }
+
+  /* a far-off city asleep under the sky: two layers of rooftops, sparse lit windows, beacons on the masts */
+  function paintSkyline() {
+    const [c, g] = layer(W, H);
+    const lights = [];
+    const envelope = (x) => 0.35 + 0.65 * Math.exp(-(((x / W) - 0.62) ** 2) * 9) + 0.25 * (noise(x * 0.01, 3.7) - 0.5);
+    for (const [base, maxH, minW, maxW, color, litP, near] of [
+      [H * 0.935, H * 0.11, 10, 34, "#0b1640", 0.05, false],
+      [H * 0.965, H * 0.17, 16, 52, "#040820", 0.09, true],
+    ]) {
+      g.fillStyle = color;
+      g.fillRect(0, base, W, H - base);
+      for (let x = -10; x < W + 10;) {
+        const bw = rand(minW, maxW);
+        const bh = Math.max(6, maxH * envelope(x) * rand(0.35, 1));
+        const top = base - bh;
+        g.fillStyle = color;
+        g.fillRect(x, top, bw, bh + 1);
+        const kind = Math.random();
+        if (kind < 0.25 && bw > 20) g.fillRect(x + bw * 0.2, top - bh * 0.12, bw * 0.6, bh * 0.12 + 1);
+        if (kind > 0.86 && bh > maxH * 0.55) {
+          const mx = x + bw / 2, mh = rand(10, 26);
+          g.fillRect(mx - 0.75, top - mh, 1.5, mh);
+          beacons.push({ x: mx, y: top - mh, phase: Math.random() * 6.28, near });
+        }
+        if (near) {
+          for (let wy = top + 5; wy < base - 4; wy += 6) {
+            for (let wx = x + 3; wx < x + bw - 3; wx += 5) {
+              if (Math.random() < litP) lights.push([wx, wy, Math.random() < 0.72 ? "255,214,150" : "160,215,255", rand(0.45, 0.95)]);
+            }
+          }
+        } else {
+          for (let k = 0; k < bw * bh * 0.004; k++) if (Math.random() < 0.5) lights.push([x + rand(1, bw - 2), top + rand(2, bh - 2), "190,215,255", rand(0.25, 0.5)]);
+        }
+        x += bw + (Math.random() < 0.15 ? rand(2, 10) : 0);
+      }
+    }
+    for (const [x, y, rgb, a] of lights) {
+      g.fillStyle = `rgba(${rgb},${a})`;
+      g.fillRect(x, y, 1.6, 2);
+    }
+    const mist = g.createLinearGradient(0, H * 0.9, 0, H);
+    mist.addColorStop(0, "rgba(120,170,255,0)");
+    mist.addColorStop(0.5, "rgba(120,170,255,0.06)");
+    mist.addColorStop(1, "rgba(4,8,32,0.4)");
+    g.fillStyle = mist;
+    g.fillRect(0, H * 0.9, W, H * 0.1);
+    return c;
+  }
+
+  function makeStars() {
+    return Array.from({ length: Math.round((W * H) / 2400) }, () => {
+      const b = Math.random() ** 3.2;
+      const y = Math.random() * H * 0.9;
+      return {
+        x: Math.random() * W,
+        y,
+        b,
+        temp: pickTemp(),
+        depth: 0.25 + b * 0.75,
+        low: Math.max(0, Math.min(1, (y / H - 0.45) / 0.45)),
+        phase: Math.random() * 6.28,
+        r1: rand(0.0014, 0.0032),
+        r2: rand(0.0041, 0.0077),
+      };
+    });
+  }
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth;
+    H = innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    beacons = [];
+    backdrop = paintBackdrop();
+    skyline = paintSkyline();
+    stars = makeStars();
+    bright = stars.filter((s) => s.b > 0.45);
+  }
+
+  function launch(force = false) {
+    if (!force && !settings.comets) return;
+    const fireball = force || Math.random() < 0.18;
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const angle = rand(0.25, 0.7);
+    const speed = fireball ? rand(0.7, 0.95) : rand(0.9, 1.4);
+    meteors.push({
+      x: dir > 0 ? rand(-0.1, 0.6) * W : rand(0.4, 1.1) * W,
+      y: rand(0.02, 0.45) * H,
+      vx: Math.cos(angle) * speed * dir,
+      vy: Math.sin(angle) * speed,
+      age: 0,
+      life: fireball ? rand(1100, 1500) : rand(500, 900),
+      len: fireball ? rand(260, 380) : rand(110, 220),
+      width: fireball ? 2.6 : rand(1, 1.8),
+      fireball,
+    });
+    stats.comets++;
+    saveStats();
+  }
+
+  function drawMeteor(m) {
+    const t = m.age / m.life;
+    const alpha = Math.sin(Math.PI * Math.min(t, 1)) ** 0.7;
+    const tail = m.len * Math.min(1, t * 2.2) * (1 - t * 0.3);
+    const mag = Math.hypot(m.vx, m.vy);
+    const tx = m.x - (m.vx / mag) * tail, ty = m.y - (m.vy / mag) * tail;
+
+    const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
+    grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
+    grad.addColorStop(0.12, `rgba(170,235,255,${alpha * 0.8})`);
+    grad.addColorStop(1, "rgba(61,123,255,0)");
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = m.width;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(m.x, m.y);
+    ctx.lineTo(tx, ty);
+    ctx.stroke();
+
+    const head = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.width * (m.fireball ? 7 : 4));
+    head.addColorStop(0, `rgba(255,255,255,${alpha})`);
+    head.addColorStop(0.3, `rgba(150,230,255,${alpha * 0.5})`);
+    head.addColorStop(1, "rgba(98,227,255,0)");
+    ctx.fillStyle = head;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.width * (m.fireball ? 7 : 4), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const screen = (s) => [s.x + look.x * PARALLAX * s.depth, s.y + look.y * PARALLAX * s.depth];
+
+  // Bright stars near the cursor join up, like tracing a constellation; each links to its nearest neighbour.
+  function drawConstellation() {
+    pointer.presence += (pointer.target - pointer.presence) * 0.06;
+    if (pointer.presence < 0.02) return;
+    const near = [];
+    for (const s of bright) {
+      const [x, y] = screen(s);
+      const d = Math.hypot(x - pointer.x, y - pointer.y);
+      if (d < LINK_RADIUS) near.push({ x, y, f: 1 - (d / LINK_RADIUS) ** 2 });
+    }
+    if (near.length < 2) return;
+    near.sort((a, b) => b.f - a.f).length = Math.min(near.length, 7);
+    ctx.lineWidth = 1;
+    ctx.lineCap = "round";
+    const seen = new Set();
+    for (let i = 0; i < near.length; i++) {
+      let best = -1, bd = Infinity;
+      for (let j = 0; j < near.length; j++) {
+        if (i === j) continue;
+        const d = Math.hypot(near[i].x - near[j].x, near[i].y - near[j].y);
+        if (d < bd) { bd = d; best = j; }
+      }
+      const key = Math.min(i, best) + ":" + Math.max(i, best);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const a = near[i], b = near[best];
+      const alpha = 0.42 * Math.min(a.f, b.f) * pointer.presence;
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const gap = 5;
+      ctx.strokeStyle = `rgba(170,220,255,${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(a.x + Math.cos(ang) * gap, a.y + Math.sin(ang) * gap);
+      ctx.lineTo(b.x - Math.cos(ang) * gap, b.y - Math.sin(ang) * gap);
+      ctx.stroke();
+    }
+    for (const p of near) {
+      ctx.globalAlpha = 0.5 * p.f * pointer.presence;
+      ctx.drawImage(sprites[1], p.x - 9, p.y - 9, 18, 18);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function frame(t, dt) {
+    look.x += (look.tx - look.x) * 0.04;
+    look.y += (look.ty - look.y) * 0.04;
+    const m = PARALLAX * 2;
+    ctx.drawImage(backdrop, -m + look.x * PARALLAX * 0.4, -m + look.y * PARALLAX * 0.4, W + m * 2, H + m * 2);
+
+    const twinkle = settings.twinkle && !reduceMotion;
+    ctx.globalCompositeOperation = "lighter";
+    for (const s of stars) {
+      const [x, y] = screen(s);
+      // Scintillation: steadier overhead, livelier and dimmer toward the horizon where there's more air.
+      const amp = 0.1 + 0.4 * s.low;
+      const sc = twinkle ? 1 + amp * (0.6 * Math.sin(s.phase + t * s.r1) + 0.4 * Math.sin(s.phase * 1.7 + t * s.r2)) : 1;
+      const a = Math.max(0, (0.18 + 0.6 * s.b) * sc * (1 - 0.5 * s.low ** 1.5));
+      if (s.b < 0.08) {
+        ctx.globalAlpha = a * 0.9;
+        ctx.fillStyle = `rgb(${TEMPS[s.temp].rgb})`;
+        ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
+        continue;
+      }
+      const d = 6 + s.b * 26;
+      ctx.globalAlpha = Math.min(1, a);
+      ctx.drawImage(sprites[s.temp], x - d / 2, y - d / 2, d, d);
+      if (s.b > 0.8) {
+        const sd = 26 + (s.b - 0.8) * 140;
+        ctx.globalAlpha = Math.min(1, a) * 0.32;
+        ctx.drawImage(spikes[s.temp], x - sd / 2, y - sd / 2, sd, sd);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!reduceMotion) drawConstellation();
+    ctx.globalCompositeOperation = "source-over";
+
+    nextMeteor -= dt;
+    if (nextMeteor <= 0) {
+      launch();
+      nextMeteor = rand(5000, 14000);
+    }
+    for (let i = meteors.length - 1; i >= 0; i--) {
+      const mt = meteors[i];
+      mt.age += dt;
+      mt.x += mt.vx * dt;
+      mt.y += mt.vy * dt;
+      if (mt.age >= mt.life) meteors.splice(i, 1);
+      else drawMeteor(mt);
+    }
+
+    ctx.drawImage(skyline, 0, 0, W, H);
+    for (const bc of beacons) {
+      const on = reduceMotion ? 0.7 : Math.max(0, Math.sin(t * 0.0021 + bc.phase)) ** 6;
+      if (on < 0.03) continue;
+      const r = bc.near ? 5 : 3.5;
+      const grd = ctx.createRadialGradient(bc.x, bc.y, 0, bc.x, bc.y, r);
+      grd.addColorStop(0, `rgba(255,120,110,${on})`);
+      grd.addColorStop(1, "rgba(255,80,80,0)");
+      ctx.fillStyle = grd;
+      ctx.fillRect(bc.x - r, bc.y - r, r * 2, r * 2);
+    }
+  }
+
+  let last = performance.now();
+  function loop(t) {
+    frame(t, Math.min(t - last, 50));
+    last = t;
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  addEventListener("resize", () => {
+    resize();
+    if (reduceMotion) frame(0, 0);
+  });
+  addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.target = e.target.id === "desktop" ? 1 : 0; // only over empty sky, never under a window or the dock
+    if (reduceMotion) return;
+    look.tx = (e.clientX / W - 0.5) * -2;
+    look.ty = (e.clientY / H - 0.5) * -2;
+  });
+  document.addEventListener("pointerleave", () => (pointer.target = 0));
+  if (reduceMotion) frame(0, 0);
+  else requestAnimationFrame(loop);
+  return { launch };
+})();
+
+/* ---------- stardust cursor ---------- */
+let lastDust = 0;
+addEventListener("pointermove", (e) => {
+  if (!settings.trail || reduceMotion || e.pointerType !== "mouse") return;
+  const now = performance.now();
+  if (now - lastDust < 45) return;
+  lastDust = now;
+  const d = document.createElement("span");
+  d.className = "stardust";
+  d.textContent = ["✦", "★", "·", "✧"][Math.floor(Math.random() * 4)];
+  d.style.left = e.clientX + 6 + "px";
+  d.style.top = e.clientY + 6 + "px";
+  d.style.setProperty("--dx", (Math.random() * 30 - 15).toFixed(0) + "px");
+  d.addEventListener("animationend", () => d.remove(), { once: true });
+  document.body.append(d);
+});
+
+/* ---------- boot ---------- */
+addEventListener("DOMContentLoaded", () => {
+  const initial = location.hash.slice(1);
+  openWin("welcome");
+  if (registry.has(initial) && initial !== "welcome") openWin(initial);
+});

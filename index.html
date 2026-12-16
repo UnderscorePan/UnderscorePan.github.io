@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Samson Hew · comet.desk ☄</title>
+  <meta name="description" content="Samson Hew (UnderscorePan): cybersecurity student at Multimedia University, Malaysia. Projects, music and a sky full of comets.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z" fill="currentColor"/></symbol>
+    <defs>
+      <linearGradient id="ic-tail" gradientUnits="userSpaceOnUse" x1="17" y1="17" x2="1" y2="1">
+        <stop offset="0" stop-color="#9ff0ff"/><stop offset=".45" stop-color="#3d7bff" stop-opacity=".75"/><stop offset="1" stop-color="#3d7bff" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="ic-core" gradientUnits="userSpaceOnUse" x1="16" y1="16" x2="6" y2="6">
+        <stop offset="0" stop-color="#fffbe8"/><stop offset="1" stop-color="#e8fbff" stop-opacity="0"/>
+      </linearGradient>
+      <radialGradient id="ic-coma"><stop offset=".5" stop-color="#62e3ff" stop-opacity=".7"/><stop offset="1" stop-color="#62e3ff" stop-opacity="0"/></radialGradient>
+    </defs>
+    <symbol id="i-comet" viewBox="0 0 24 24">
+      <path d="M14.5 10.5L3 2.2M11 14L1.8 9.6" stroke="#62e3ff" stroke-width=".8" stroke-linecap="round" opacity=".7"/>
+      <path fill="url(#ic-tail)" d="M20.2 12.8C15.5 8.5 9.5 4.2 1 1c2.8 3.6 4.6 5.8 6.4 7.6-1.6 0-3-.4-4.6-1 3.6 4 6.8 8 10 12.6A5.25 5.25 0 0 0 20.2 12.8z"/>
+      <path fill="url(#ic-core)" d="M18.6 14C15 11 11.5 8.4 7 6.2c2.4 3.2 5 6.4 7 12.4A3.4 3.4 0 0 0 18.6 14z"/>
+      <circle cx="6" cy="4.2" r=".6" fill="#fff"/><circle cx="4.4" cy="7" r=".45" fill="#fff"/>
+      <circle cx="16" cy="16" r="7" fill="url(#ic-coma)"/>
+      <circle cx="16" cy="16" r="4.2" fill="#fff" stroke="#1b2c78" stroke-width=".9"/>
+    </symbol>
+    <symbol id="i-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10.5" ry="3.4" transform="rotate(-20 12 12)" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 6a2 2 0 012-2h5l2 2.5h9a2 2 0 012 2V18a2 2 0 01-2 2H4a2 2 0 01-2-2z" fill="currentColor"/><path d="M12 10.5l.9 2 2.1.2-1.6 1.4.5 2.1-1.9-1.1-1.9 1.1.5-2.1-1.6-1.4 2.1-.2z" fill="#fff"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="currentColor"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M10.6 13.4a4 4 0 0 0 5.6 0l3.3-3.3a4 4 0 0 0-5.6-5.6l-1.1 1.1"/><path d="M13.4 10.6a4 4 0 0 0-5.6 0l-3.3 3.3a4 4 0 0 0 5.6 5.6l1.1-1.1"/></g></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z" fill="currentColor"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="3.6" stroke-dasharray="3.4 3.35"/><path fill="currentColor" fill-rule="evenodd" d="M12 4.6a7.4 7.4 0 1 1 0 14.8 7.4 7.4 0 0 1 0-14.8zm0 4.6a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 0 0 0-5.6z"/></symbol>
+    <symbol id="i-wish" viewBox="0 0 24 24"><path d="M12 1.5l1.6 7.3L21 10.5l-7.4 1.6L12 19.5l-1.6-7.4L3 10.5l7.4-1.7z" fill="currentColor"/><path d="M19 17l.6 2.4 2.4.6-2.4.6L19 23l-.6-2.4L16 20l2.4-.6z" fill="currentColor"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M8 6.2 20 3.2v3.6L8 9.8z" fill="currentColor"/><rect x="8" y="6.5" width="2.4" height="11.5" rx="1" fill="currentColor"/><rect x="17.6" y="4" width="2.4" height="12" rx="1" fill="currentColor"/><ellipse cx="6.4" cy="18.2" rx="3.4" ry="2.8" fill="currentColor"/><ellipse cx="16" cy="16.2" rx="3.4" ry="2.8" fill="currentColor"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.2" fill="currentColor"/><rect x="10" y="7" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="17" y="10" width="4" height="11" rx="1.2" fill="currentColor"/><path d="M12 .8l.9 2.1 2.2.2-1.7 1.5.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.5 2.2-.2z" fill="currentColor"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 18 9.5 8.5 15 13.5 20 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M4.5 14.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="currentColor"/><circle cx="9.5" cy="8.5" r="2.3" fill="currentColor"/><circle cx="15" cy="13.5" r="2.3" fill="currentColor"/><path d="M20 1l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/></symbol>
+  </svg>
+
+  <canvas id="sky" aria-hidden="true"></canvas>
+
+  <nav class="dock" aria-label="Application dock">
+    <span class="dock-brand">☄ comet.desk</span>
+    <button class="dock-home" data-open="welcome" aria-label="Focus home"><svg><use href="#i-home"/></svg></button>
+    <div class="dock-tabs" id="dock-tabs"></div>
+    <button class="dock-home" data-bgm="toggle" aria-label="Play background music" aria-pressed="false"><svg><use href="#i-mute"/></svg></button>
+    <button class="dock-home" data-open="settings" aria-label="Open settings"><svg><use href="#i-gear"/></svg></button>
+  </nav>
+
+  <main class="desktop" id="desktop" aria-label="Desktop workspace">
+    <div class="desk-icons" id="desk-icons"></div>
+  </main>
+
+  <!--
+    Every window is one <template>. Its data-* attributes are the whole registry:
+      data-win    id, also the URL hash (#about)
+      data-title  text on the folder tab
+      data-icon   symbol id from the sprite above
+      data-color  tab color
+      data-place  "dock", "desk", or "none"
+      data-resize "fixed" for panels whose layout should not stretch; every other window gets a corner grip
+      data-size   "WIDTHxHEIGHT" in px
+    A window whose body holds <section class="sheet" data-label="..."> elements gets pull-up sheets.
+  -->
+
+  <template data-win="welcome" data-title="welcome" data-icon="i-comet" data-color="#cfe4ff" data-place="none" data-size="700x570">
+    <div class="welcome">
+      <div class="welcome-text">
+        <p class="kicker">☆ hello, traveler ☆</p>
+        <h1>HI~ I'M <span class="glow">SAMSON</span>!</h1>
+        <p>i study cybersecurity in malaysia and build things for fun. this website is my little space where i stash any cool little thing i think a website should have: comets, a soundtrack, my music stats, and whatever i add next.</p>
+        <p>browse my <button class="inline" data-open="projects">projects</button>, read <button class="inline" data-open="about">about me</button>, or <button class="inline" data-open="wish">make a wish</button> on a passing comet.</p>
+        <p class="hint">drag windows by their tabs. click the tabs at the top. stay a while ☄</p>
+        <div class="status-card">
+          <span class="status-side">ONLINE</span>
+          <div>
+            <strong>currently orbiting</strong>
+            <p>studying computer science (cybersecurity) at multimedia university. say hi!</p>
+            <button class="inline mono" data-open="contact">↳ contact</button>
+          </div>
+        </div>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <div class="orbit o1"></div><div class="orbit o2"></div>
+        <svg class="big-comet" viewBox="0 0 300 300" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="tail-outer" gradientUnits="userSpaceOnUse" x1="205" y1="195" x2="10" y2="20">
+              <stop offset="0" stop-color="#bff4ff" stop-opacity=".9"/>
+              <stop offset=".35" stop-color="#3d7bff" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#1b2c78" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="tail-mid" gradientUnits="userSpaceOnUse" x1="205" y1="195" x2="40" y2="45">
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".2" stop-color="#9ff0ff" stop-opacity=".9"/>
+              <stop offset=".6" stop-color="#62b8ff" stop-opacity=".4"/>
+              <stop offset="1" stop-color="#3d7bff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="tail-core" gradientUnits="userSpaceOnUse" x1="205" y1="195" x2="95" y2="95">
+              <stop offset="0" stop-color="#fffbe8"/>
+              <stop offset=".4" stop-color="#e8fbff" stop-opacity=".8"/>
+              <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="ion" gradientUnits="userSpaceOnUse" x1="200" y1="190" x2="0" y2="40">
+              <stop offset="0" stop-color="#d9fbff" stop-opacity=".9"/>
+              <stop offset="1" stop-color="#62e3ff" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="coma">
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".25" stop-color="#d4f7ff" stop-opacity=".95"/>
+              <stop offset=".55" stop-color="#62e3ff" stop-opacity=".45"/>
+              <stop offset="1" stop-color="#3d7bff" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="burn" x="-30%" y="-30%" width="160%" height="160%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.012 0.028" numOctaves="3" seed="7" result="noise">
+                <animate attributeName="baseFrequency" dur="2.4s" repeatCount="indefinite" values="0.012 0.028;0.016 0.036;0.010 0.032;0.012 0.028"/>
+              </feTurbulence>
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+          </defs>
+
+          <g class="ion-tail" stroke="url(#ion)" stroke-linecap="round" fill="none">
+            <path d="M200 190 L-10 70" stroke-width="1.6" stroke-dasharray="46 16"/>
+            <path d="M200 190 L5 30" stroke-width="1.2" stroke-dasharray="40 22"/>
+            <path d="M200 190 L30 5" stroke-width="1" stroke-dasharray="50 12"/>
+          </g>
+
+          <g filter="url(#burn)">
+            <path class="tail-outer" filter="url(#soft)" fill="url(#tail-outer)"
+              d="M232 160 C 175 105, 95 30, -20 -10 C 20 70, 80 165, 180 232 A 44.4 44.4 0 0 0 232 160 Z"/>
+            <path class="tail-mid" fill="url(#tail-mid)"
+              d="M224 170 C 175 125, 105 60, 5 15 C 55 85, 115 165, 188 224 A 32.5 32.5 0 0 0 224 170 Z"/>
+            <path class="tail-core" fill="url(#tail-core)"
+              d="M216 182 C 180 148, 130 108, 70 75 C 110 125, 155 172, 194 212 A 18.6 18.6 0 0 0 216 182 Z"/>
+          </g>
+
+          <g class="sparks" fill="#e6fcff">
+            <circle cx="198" cy="192" r="2.2" style="--d:0s;--x:-150px;--y:-118px"/>
+            <circle cx="202" cy="184" r="1.5" style="--d:.5s;--x:-120px;--y:-140px"/>
+            <circle cx="190" cy="200" r="1.8" style="--d:.9s;--x:-170px;--y:-90px"/>
+            <circle cx="205" cy="190" r="1.2" style="--d:1.3s;--x:-110px;--y:-100px"/>
+            <circle cx="195" cy="196" r="1.6" style="--d:1.7s;--x:-140px;--y:-130px"/>
+            <circle cx="200" cy="188" r="1" style="--d:2.1s;--x:-90px;--y:-120px"/>
+          </g>
+
+          <circle class="coma" cx="205" cy="195" r="62" fill="url(#coma)"/>
+          <circle cx="205" cy="195" r="20" fill="#fff"/>
+        </svg>
+        <span class="speech">On this starry night, a song echoes across the city</span>
+        <span class="tag">@UnderscorePan</span>
+      </div>
+    </div>
+  </template>
+
+  <template data-win="about" data-title="about" data-icon="i-star" data-color="#a9d2ff" data-place="dock" data-size="640x500">
+    <section class="sheet" data-label="the person">
+      <div class="about-grid">
+        <div>
+          <img class="avatar" src="assets/profile.webp" alt="Samson's avatar: a drawn character in heart-shaped glasses" width="96" height="96">
+          <h2>Samson Hew</h2>
+          <p class="mono dim">@UnderscorePan · malaysia</p>
+          <p>i'm a computer science student at multimedia university, majoring in cybersecurity. i like taking things apart to see how they work, whether that's an encryption cipher round by round or a sorting algorithm step by step, and building small things that are fun to use.</p>
+          <p>off the clock i'm usually listening to vtuber songs (the background music here is a hint).</p>
+          <div class="pill-row"><button class="pill" data-open="contact">say hi</button><button class="pill" data-open="links">links</button></div>
+        </div>
+        <div class="paper-card">
+          <h3>on repeat this week ♪</h3>
+          <ol class="tracks" data-music="on-repeat">
+            <li class="dim">tuning in…</li>
+          </ol>
+          <a class="mono music-more" href="https://listenbrainz.org/user/NotaPan/" target="_blank" rel="noopener">↳ more on listenbrainz</a>
+        </div>
+      </div>
+    </section>
+    <section class="sheet" data-label="skills">
+      <div class="skills">
+        <div><h3>languages</h3><ul class="chips"><li>Python</li><li>Java</li><li>C++</li><li>JavaScript</li><li>PHP</li><li>HTML &amp; CSS</li></ul></div>
+        <div><h3>frameworks &amp; tools</h3><ul class="chips"><li>React</li><li>Node.js</li><li>Astro</li><li>Tailwind CSS</li><li>Java Swing</li><li>SQLite</li><li>Maven</li><li>Git</li></ul></div>
+        <div><h3>computer vision</h3><ul class="chips"><li>MediaPipe</li><li>OpenCV</li></ul></div>
+        <div><h3>into</h3><ul class="chips"><li>cybersecurity</li><li>cryptography</li><li>algorithms</li><li>IoT</li></ul></div>
+      </div>
+    </section>
+    <section class="sheet" data-label="timeline">
+      <ol class="timeline">
+        <li><span class="mono">2025 → now</span><b>bachelor of computer science (cybersecurity)</b>multimedia university. so far: AES from scratch, a car park system in java, and sorting 100,000 rows by hand.</li>
+        <li><span class="mono">sep 2024 – jan 2025</span><b>intern at MIMOS Berhad</b>malaysia's national applied research lab. i worked on IoT projects: devices and sensors that talk to each other over the network.</li>
+        <li><span class="mono">diploma</span><b>EZFlip</b>my final year project: flashcards you flip with hand gestures. where it all began ☄</li>
+      </ol>
+    </section>
+  </template>
+
+  <template data-win="projects" data-title="projects" data-icon="i-folder" data-color="#8fb4ff" data-place="dock" data-size="720x520">
+    <section class="sheet" data-label="featured">
+      <div class="cards">
+        <article class="card"><div class="thumb t1"><span>Py</span></div><h3>EZFlip</h3><p>flashcards you flip with a wave of your hand. cards hold text, images or video, and the webcam watches for gestures so you never touch the keyboard. my diploma final year project.</p><ul class="tags"><li>Python</li><li>MediaPipe</li><li>OpenCV</li><li>SQLite</li></ul><a href="https://github.com/UnderscorePan/EZFlip" class="mono" target="_blank" rel="noopener">↳ repo</a></article>
+        <article class="card"><div class="thumb t2"><span>JS</span></div><h3>Event Scheduler</h3><p>a university events site. students browse and sign up; organisers book venues, and it catches two events booked into the same room before they clash. a group project of four.</p><ul class="tags"><li>React</li><li>PHP</li><li>JavaScript</li></ul><a href="https://github.com/UnderscorePan/EventScheduler" class="mono" target="_blank" rel="noopener">↳ repo</a></article>
+        <article class="card"><div class="thumb t3"><svg><use href="#i-comet"/></svg></div><h3>comet.desk</h3><p>this site. a desktop under the stars with windows you can drag and resize, my live listening stats, and a soundtrack. plain HTML, CSS and JavaScript.</p><ul class="tags"><li>HTML</li><li>CSS</li><li>JavaScript</li></ul><button class="inline mono" data-open="welcome">↳ you're here</button></article>
+      </div>
+    </section>
+    <section class="sheet" data-label="coursework">
+      <div class="cards">
+        <article class="card"><div class="thumb t2"><span>Java</span></div><h3>Parking Lot Management</h3><p>a multi-level car park: cars in and out, three ways to charge fines, payments, and reports for the admin. group project for object-oriented analysis and design.</p><ul class="tags"><li>Java 17</li><li>Swing</li><li>SQLite</li><li>Maven</li></ul><a href="https://github.com/UnderscorePan/ParkingLotManagement" class="mono" target="_blank" rel="noopener">↳ repo</a></article>
+        <article class="card"><div class="thumb t1"><span>C++</span></div><h3>AES Simulation</h3><p>AES-128 encryption and decryption written from scratch. it prints every round, so you can watch the cipher scramble your text step by step. for my cryptography class.</p><ul class="tags"><li>C++</li><li>cryptography</li></ul><a href="https://github.com/UnderscorePan/AES-Simulation" class="mono" target="_blank" rel="noopener">↳ repo</a></article>
+        <article class="card"><div class="thumb t3"><span>C++</span></div><h3>Sorting &amp; Searching</h3><p>radix sort, heap sort and hash table search, timed on datasets of up to 100,000 rows, with traces that show the array after every pass.</p><ul class="tags"><li>C++</li><li>algorithms</li></ul><a href="https://github.com/UnderscorePan/algorithm2610" class="mono" target="_blank" rel="noopener">↳ repo</a></article>
+      </div>
+    </section>
+    <section class="sheet" data-label="earlier">
+      <div class="cards">
+        <article class="card"><div class="thumb t1"><svg><use href="#i-wish"/></svg></div><h3>my first portfolio</h3><p>the desk's older sibling: a blurry blue mountain, a big name card and a Stellar Stellar button. built with Astro and Tailwind.</p><ul class="tags"><li>Astro</li><li>Tailwind CSS</li><li>Howler.js</li></ul><a href="https://underscorepan.github.io/" class="mono" target="_blank" rel="noopener">↳ visit</a></article>
+        <article class="card"><div class="thumb t2"><span>JS</span></div><h3>Task Manager</h3><p>a small to-do app with its own little node server.</p><ul class="tags"><li>JavaScript</li><li>Node.js</li><li>HTML &amp; CSS</li></ul><a href="https://github.com/UnderscorePan/TaskManager" class="mono" target="_blank" rel="noopener">↳ repo</a></article>
+      </div>
+    </section>
+  </template>
+
+  <template data-win="links" data-title="links" data-icon="i-link" data-color="#b8c4ff" data-place="dock" data-size="380x380">
+    <ul class="link-list">
+      <li><a href="https://github.com/UnderscorePan" target="_blank" rel="noopener"><span>github</span><span class="mono">@UnderscorePan ↗</span></a></li>
+      <li><a href="https://www.linkedin.com/in/hew-wee-bo-56058017a/" target="_blank" rel="noopener"><span>linkedin</span><span class="mono">/in/hew-wee-bo ↗</span></a></li>
+      <li><a href="https://x.com/HunchPan" target="_blank" rel="noopener"><span>x</span><span class="mono">@HunchPan ↗</span></a></li>
+      <li><a href="https://www.instagram.com/sames_727/" target="_blank" rel="noopener"><span>instagram</span><span class="mono">@sames_727 ↗</span></a></li>
+      <li><a href="https://listenbrainz.org/user/NotaPan/" target="_blank" rel="noopener"><span>listenbrainz</span><span class="mono">NotaPan ↗</span></a></li>
+    </ul>
+  </template>
+
+  <template data-win="contact" data-title="contact" data-icon="i-mail" data-color="#9fe2ff" data-place="dock" data-size="400x300">
+    <div class="contact">
+      <p>send a signal across the galaxy~</p>
+      <a class="big-mail" href="mailto:hewweebo@gmail.com">hewweebo@gmail.com</a>
+      <p class="dim">or find me on <a href="https://www.linkedin.com/in/hew-wee-bo-56058017a/" target="_blank" rel="noopener">linkedin</a>, <a href="https://x.com/HunchPan" target="_blank" rel="noopener">x</a> or <a href="https://www.instagram.com/sames_727/" target="_blank" rel="noopener">instagram</a>. i reply within a few orbits (days).</p>
+    </div>
+  </template>
+
+  <template data-win="wish" data-resize="fixed" data-title="make a wish" data-icon="i-wish" data-color="#ffe7a3" data-place="desk" data-size="360x320">
+    <div class="wish">
+      <p class="dim">a comet passes by. close your eyes and…</p>
+      <button class="wish-btn" id="wish-btn">✦ wish ✦</button>
+      <p class="wish-out" id="wish-out" aria-live="polite">&nbsp;</p>
+    </div>
+  </template>
+
+  <template data-win="music" data-resize="fixed" data-title="now playing" data-icon="i-music" data-color="#c3e0ff" data-place="desk" data-size="400x280">
+    <div class="player" data-bgm="player">
+      <button class="disc" data-bgm="toggle" aria-label="Play background music" aria-pressed="false"><span class="disc-glyph">☄</span></button>
+      <div class="np-text">
+        <p class="np-state" data-bgm="state">background music</p>
+        <b class="np-title">Stellar Stellar</b>
+        <p class="dim np-artist">Daybreak ver. · Hoshimachi Suisei</p>
+        <input class="seek" type="range" min="0" max="1000" value="0" step="1" data-bgm="seek" aria-label="Seek">
+        <p class="np-time"><span data-bgm="time">0:00</span><span data-bgm="duration">9:37</span></p>
+      </div>
+    </div>
+    <label class="volume"><svg><use href="#i-sound"/></svg><input type="range" min="0" max="1" step="0.01" data-bgm="volume" aria-label="Volume"></label>
+  </template>
+
+  <template data-win="tunes" data-title="music stats" data-icon="i-stats" data-color="#b3d4ff" data-place="desk" data-size="680x600">
+    <section class="sheet" data-label="tonight"><div data-music="tonight"><p class="dim m-empty">tuning in…</p></div></section>
+    <section class="sheet" data-label="cover wall"><div data-music="covers"><p class="dim m-empty">tuning in…</p></div></section>
+    <section class="sheet" data-label="rhythm"><div data-music="rhythm"><p class="dim m-empty">tuning in…</p></div></section>
+    <section class="sheet" data-label="charts"><div data-music="charts"><p class="dim m-empty">tuning in…</p></div></section>
+  </template>
+
+  <template data-win="stats" data-resize="fixed" data-title="star chart" data-icon="i-chart" data-color="#a9d2ff" data-place="desk" data-size="340x260">
+    <dl class="stats">
+      <div><dt>your visits</dt><dd id="stat-visits">0</dd></div>
+      <div><dt>comets seen</dt><dd id="stat-comets">0</dd></div>
+      <div><dt>wishes made</dt><dd id="stat-wishes">0</dd></div>
+    </dl>
+  </template>
+
+  <template data-win="settings" data-resize="fixed" data-title="settings" data-icon="i-gear" data-color="#d6e2f5" data-place="none" data-size="340x270">
+    <form class="settings" id="settings">
+      <label><input type="checkbox" name="comets" checked> shooting comets</label>
+      <label><input type="checkbox" name="trail" checked> stardust cursor</label>
+      <label><input type="checkbox" name="twinkle" checked> twinkling stars</label>
+    </form>
+  </template>
+
+  <audio id="bgm" src="audio/stellar-stellar-daybreak.mp3" loop preload="auto"></audio>
+  <script src="app.js"></script>
+  <script src="bgm.js"></script>
+  <script src="music.js"></script>
+</body>
+</html>
