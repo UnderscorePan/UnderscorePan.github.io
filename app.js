@@ -191,7 +191,49 @@ const WISHES = [
   "something bright is coming your way ✧",
 ];
 
+/* ---------- hyperfixations: posts are Markdown files built into data/posts.json at deploy (scripts/posts.mjs) ---------- */
+const escHtml = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const postDate = (d) => (d ? new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }).toLowerCase() : "");
+let postsReq;
+function renderNotes(box) {
+  postsReq ||= fetch("data/posts.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : []));
+  const list = (posts) => {
+    box.innerHTML = posts.length
+      ? `<p class="notes-intro dim">things i can't stop thinking about, written down before they fade.</p>
+         <ol class="post-list">${posts.map((p, i) => `
+           <li><button type="button" class="post-card" data-post="${i}">
+             <span class="meta">${postDate(p.date)}</span>
+             <b>${escHtml(p.title)}</b>
+             <span class="excerpt">${escHtml(p.excerpt)}</span>
+             ${p.tags.length ? `<span class="tags">${p.tags.map((t) => `<span>${escHtml(t)}</span>`).join("")}</span>` : ""}
+           </button></li>`).join("")}</ol>`
+      : `<p class="dim">the notebook is empty for now ✦</p>`;
+  };
+  const open = (p) => {
+    box.innerHTML = `
+      <button type="button" class="mono inline back" data-back>↳ all notes</button>
+      <article class="post">
+        <p class="meta">${postDate(p.date)}${p.tags.length ? " · " + p.tags.map(escHtml).join(", ") : ""}</p>
+        <h2>${escHtml(p.title)}</h2>
+        ${p.html}
+      </article>`;
+    box.scrollTop = 0;
+    box.closest(".win-body").scrollTop = 0;
+  };
+  postsReq.then((posts) => {
+    list(posts);
+    box.addEventListener("click", (e) => {
+      const card = e.target.closest("[data-post]");
+      if (card) open(posts[+card.dataset.post]);
+      else if (e.target.closest("[data-back]")) list(posts);
+    });
+  }).catch(() => (box.innerHTML = `<p class="dim">couldn't open the notebook. try again in a bit ✦</p>`));
+}
+
 const onOpen = {
+  notes(el) {
+    renderNotes($("[data-notes]", el));
+  },
   welcome(el) {
     if (reduceMotion) $(".big-comet", el).pauseAnimations();
   },

@@ -338,9 +338,9 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 @media (max-width: 720px) {
   .dock-brand { display: none; }
   .dock-tab { padding: 0 10px 0 6px; font-size: 13px; }
-  .desk-icons { flex-direction: row; right: 0; left: 0; top: auto; bottom: 14px; justify-content: center; }
-  .desk-icon { width: 76px; }
-  .desk-icon svg { width: 40px; height: 40px; }
+  .desk-icons { flex-direction: row; flex-wrap: wrap; gap: 4px 2px; right: 0; left: 0; top: auto; bottom: 10px; justify-content: center; }
+  .desk-icon { width: 30%; max-width: 110px; }
+  .desk-icon svg { width: 34px; height: 34px; }
   .win { inset: 10px 8px 110px !important; width: auto !important; height: auto !important; }
   .win-btn.max, .win-grip { display: none; }
 }
@@ -519,3 +519,66 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 
 /* pixel text stays on its 16px grid even inside bold buttons and small links */
 .mono.inline, .music-more { font-size: 16px; font-weight: 400; }
+
+/* ---------- inspiration: an ode to suisei ---------- */
+.ode { display: grid; gap: 14px; }
+.ode-hero { text-align: center; padding: 18px 12px 6px; background: radial-gradient(circle at 50% 30%, rgba(255, 216, 107, .35), transparent 60%); border-radius: 12px; }
+.ode-crown { width: 72px; height: 72px; color: var(--gold); filter: drop-shadow(0 3px 0 var(--line)); transform: rotate(-12deg); }
+.ode-hero .kicker { margin: 4px 0 0; color: var(--comet); }
+.ode-hero h2 { font-size: 30px; font-weight: 800; margin: 2px 0 8px; }
+.ode-lede { margin: 0 auto; max-width: 52ch; line-height: 1.7; }
+.ode-h { margin: 4px 0 0; color: var(--comet); }
+.hides { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.hides li { display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: start; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 10px 12px; box-shadow: 3px 3px 0 rgba(27, 44, 120, .15); }
+.hides svg { width: 28px; height: 28px; color: var(--comet); grid-row: span 2; }
+.hides b { font-size: 14px; }
+.hides span { font-size: 13px; line-height: 1.55; opacity: .85; }
+
+.constellation { list-style: none; margin: 4px 0 0; padding: 0 0 0 26px; position: relative; display: grid; gap: 14px; }
+.constellation::before { content: ""; position: absolute; left: 8px; top: 6px; bottom: 6px; border-left: 2px dashed rgba(61, 123, 255, .45); }
+.stop { position: relative; }
+.stop::before { content: "✦"; position: absolute; left: -26px; top: -2px; width: 18px; text-align: center; color: var(--comet); font-size: 16px; background: var(--paper); }
+.stop.is-big::before { content: "★"; color: var(--gold); font-size: 20px; top: -5px; -webkit-text-stroke: 1px var(--line); }
+.stop-when { display: block; color: var(--comet); text-transform: uppercase; }
+.stop b { display: block; font-size: 15px; margin: 1px 0 2px; }
+.stop.is-big b { font-size: 17px; }
+.stop p { margin: 0; font-size: 13px; line-height: 1.6; opacity: .9; }
+
+.why p { margin: 0; line-height: 1.8; }
+.pullquote { margin: 6px 0 4px; padding: 16px 20px; font-size: 18px; font-weight: 800; color: var(--line); background: linear-gradient(transparent 60%, rgba(255, 216, 107, .55) 60% 92%, transparent 92%); border-left: 4px solid var(--gold); }
+.sign { text-align: right; color: var(--comet); margin-top: 4px !important; }
+
+.polaroids { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 18px 16px; padding: 6px 4px 4px; }
+.polaroid { display: grid; gap: 4px; background: #fff; padding: 8px 8px 10px; border: 2px solid var(--line); border-radius: 4px; box-shadow: 4px 5px 0 rgba(27, 44, 120, .18); transform: rotate(var(--tilt, 0deg)); color: inherit; text-decoration: none; transition: transform .2s, box-shadow .2s; }
+.polaroid:hover, .polaroid:focus-visible { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 6px 9px 0 rgba(27, 44, 120, .2); z-index: 1; }
+.polaroid img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; background: var(--paper-2); }
+.polaroid.is-square img { aspect-ratio: 1; }
+.polaroid b { font-size: 13px; line-height: 1.3; }
+.polaroid .meta { opacity: .6; }
+.credit { margin: 4px 0 0; }
+
+/* ---------- hyperfixations: a little notebook ---------- */
+.notes-intro { margin: 0 0 12px; }
+.post-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.post-card { display: grid; gap: 3px; width: 100%; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; box-shadow: 3px 3px 0 rgba(27, 44, 120, .15); font: inherit; color: inherit; cursor: pointer; transition: transform .15s; }
+.post-card:hover { transform: translate(-1px, -2px); box-shadow: 5px 5px 0 rgba(27, 44, 120, .18); }
+.post-card .meta { color: var(--comet); }
+.post-card b { font-size: 16px; }
+.post-card .excerpt { font-size: 13px; line-height: 1.6; opacity: .8; }
+.post-card .tags, .post .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.post-card .tags span { font-size: 11px; font-weight: 700; border: 1.5px solid var(--line); border-radius: 6px; padding: 0 7px; background: var(--paper-2); }
+.back { margin-bottom: 10px; }
+.post { line-height: 1.8; }
+.post > .meta { color: var(--comet); margin: 0; }
+.post h2 { font-size: 24px; font-weight: 800; margin: 2px 0 12px; }
+.post h3, .post h4 { margin: 18px 0 6px; }
+.post img { max-width: 100%; border: 2px solid var(--line); border-radius: 6px; }
+.post blockquote { margin: 12px 0; padding: 8px 14px; border-left: 4px solid var(--sky); background: var(--paper-2); border-radius: 0 8px 8px 0; }
+.post pre { background: var(--navy); color: var(--paper); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+.post code { font-size: .9em; }
+.post hr { border: 0; border-top: 2px dotted rgba(27, 44, 120, .3); margin: 18px 0; }
+
+@container win (max-width: 520px) {
+  .hides { grid-template-columns: 1fr; }
+  .polaroids { grid-template-columns: repeat(2, 1fr); }
+}

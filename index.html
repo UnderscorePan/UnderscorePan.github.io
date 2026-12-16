@@ -41,6 +41,8 @@
     <symbol id="i-stats" viewBox="0 0 24 24"><rect x="3" y="12" width="4" height="9" rx="1.2" fill="currentColor"/><rect x="10" y="7" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="17" y="10" width="4" height="11" rx="1.2" fill="currentColor"/><path d="M12 .8l.9 2.1 2.2.2-1.7 1.5.5 2.2-1.9-1.2-1.9 1.2.5-2.2-1.7-1.5 2.2-.2z" fill="currentColor"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.2 17 3 8.2l5.2 3.9L12 5.6l3.8 6.5L21 8.2 19.8 17zM12.00 10.30L12.59 11.79L14.19 11.89L12.95 12.91L13.35 14.46L12.00 13.60L10.65 14.46L11.05 12.91L9.81 11.89L11.41 11.79z"/><rect x="4" y="18" width="16" height="3" rx="1.2" fill="currentColor"/><circle cx="3" cy="7" r="1.7" fill="currentColor"/><circle cx="12" cy="4.3" r="1.7" fill="currentColor"/><circle cx="21" cy="7" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M6.5 2.5h11a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM8.5 7v1.8h8V7zm0 4v1.8h8V11zm0 4v1.8h5V15z"/><rect x="2.5" y="5" width="4" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="11" width="4" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="17" width="4" height="2" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 18 9.5 8.5 15 13.5 20 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M4.5 14.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="currentColor"/><circle cx="9.5" cy="8.5" r="2.3" fill="currentColor"/><circle cx="15" cy="13.5" r="2.3" fill="currentColor"/><path d="M20 1l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/></symbol>
   </svg>
 
@@ -272,6 +274,72 @@
       <div><dt>comets seen</dt><dd id="stat-comets">0</dd></div>
       <div><dt>wishes made</dt><dd id="stat-wishes">0</dd></div>
     </dl>
+  </template>
+
+  <template data-win="suisei" data-title="inspiration" data-icon="i-crown" data-color="#ffe7a3" data-place="desk" data-size="720x600">
+    <section class="sheet" data-label="for suisei">
+      <div class="ode">
+        <div class="ode-hero">
+          <svg class="ode-crown" aria-hidden="true"><use href="#i-crown"/></svg>
+          <p class="mono kicker">an ode to</p>
+          <h2>Hoshimachi Suisei</h2>
+          <p class="ode-lede">this whole website is a little love letter to her. the comets, the blue, the starry night, even the song playing right now all come from one place: the singer who keeps me going.</p>
+        </div>
+        <h3 class="mono ode-h">where she hides on this desk</h3>
+        <ul class="hides">
+          <li><svg><use href="#i-comet"/></svg><b>the comets</b><span>“suisei” (彗星) means comet. every one that crosses the sky is for her.</span></li>
+          <li><svg><use href="#i-star"/></svg><b>the stars</b><span>“hoshimachi” (星街) means star town, so the whole night sky had to be here.</span></li>
+          <li><svg><use href="#i-music"/></svg><b>the soundtrack</b><span>Stellar Stellar (Daybreak ver.) plays when you arrive.</span></li>
+          <li><svg><use href="#i-crown"/></svg><b>this crown</b><span>her little crown, tilted just a bit, became the icon for this page.</span></li>
+        </ul>
+      </div>
+    </section>
+    <section class="sheet" data-label="ghost to superstar">
+      <div class="ode">
+        <p class="ode-lede">she started out singing into the dark, a virtual ghost almost nobody could see. this is how the ghost became a star.</p>
+        <ol class="constellation">
+        <li class="stop"><span class="stop-when meta">2018 · march</span><b>a channel, a costume, no company</b><p>She makes her YouTube channel and debuts on 22 March as an independent, “self-proclaimed idol”. No agency, no team, just her.</p></li>
+        <li class="stop"><span class="stop-when meta">2018 · november</span><b>comet</b><p>Her first original song. Fitting, for a girl whose name means comet.</p></li>
+        <li class="stop"><span class="stop-when meta">2019 · may</span><b>a label</b><p>Joins INoNaKa Music, Cover's brand-new music label, alongside AZKi.</p></li>
+        <li class="stop"><span class="stop-when meta">2019 · december</span><b>hololive</b><p>Transfers into hololive, and the audience slowly starts to find her.</p></li>
+        <li class="stop is-big"><span class="stop-when meta">2021 · april</span><b>GHOST</b><p>A song with lyrics she wrote herself, about being a performer in the virtual world: really there, and somehow not. It goes to #1 on Oricon's daily digital singles.</p></li>
+        <li class="stop"><span class="stop-when meta">2021 · sept</span><b>still still stellar</b><p>One million subscribers in June, then her first album, the best Oricon debut a solo VTuber album had ever had.</p></li>
+        <li class="stop is-big"><span class="stop-when meta">2023 · january</span><b>THE FIRST TAKE</b><p>The first VTuber ever on THE FIRST TAKE, singing Stellar Stellar in one take. Second album Specter lands the same week.</p></li>
+        <li class="stop is-big"><span class="stop-when meta">2024 · march</span><b>Bibbidiba</b><p>Its video becomes the fastest by any VTuber to reach 10 million views, and passes 100 million by November. That autumn she plays Saitama Super Arena.</p></li>
+        <li class="stop is-big"><span class="stop-when meta">2025 · february</span><b>Nippon Budokan</b><p>Her solo live “SuperNova” at the Budokan, the dream she had chased for years. Third album Shinsei Mokuroku comes out the same month.</p></li>
+        <li class="stop"><span class="stop-when meta">2026 · november</span><b>the next orbit</b><p>She announces her major-label debut with Sony Music Japan. Still climbing.</p></li>
+        </ol>
+        <p class="meta dim">dates from her Wikipedia page.</p>
+      </div>
+    </section>
+    <section class="sheet" data-label="why her">
+      <div class="ode why">
+        <blockquote class="pullquote">“a comet doesn't wait to be noticed. it just keeps burning.”</blockquote>
+        <p>she's my main little obsession, and honestly it's because of how hard she works. she started alone, with no company and no team, and she just kept going: singing, practising, writing, streaming, year after year.</p>
+        <p>every big moment on that timeline was something she worked years for. nothing was handed to her. GHOST gets me every time, because she wrote it herself about feeling like a ghost, and then kept singing anyway until she was standing on the Budokan stage.</p>
+        <p>whenever i'm stuck on an assignment or a project, she's my reminder: keep going, keep getting a little better, it adds up. this site is my small way of saying thank you.</p>
+        <p class="sign mono">↳ from a fan, with a lot of blue ☄</p>
+      </div>
+    </section>
+    <section class="sheet" data-label="on repeat">
+      <div class="ode">
+        <p class="ode-lede">the songs that live in my head rent-free. tap one to watch it.</p>
+        <div class="polaroids">
+        <a class="polaroid" style="--tilt:-2.5deg" href="https://www.youtube.com/watch?v=a51VH9BYzZA" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/a51VH9BYzZA/hqdefault.jpg" alt="Stellar Stellar music video thumbnail" loading="lazy" width="480" height="360"><b>Stellar Stellar</b><span class="meta">the one playing here</span></a>
+        <a class="polaroid" style="--tilt:1.5deg" href="https://www.youtube.com/watch?v=IKKar5SS29E" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/IKKar5SS29E/hqdefault.jpg" alt="GHOST music video thumbnail" loading="lazy" width="480" height="360"><b>GHOST</b><span class="meta">2021 · lyrics by her</span></a>
+        <a class="polaroid" style="--tilt:-1deg" href="https://www.youtube.com/watch?v=8ZP5eqm4JqM" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/8ZP5eqm4JqM/hqdefault.jpg" alt="Bibbidiba music video thumbnail" loading="lazy" width="480" height="360"><b>Bibbidiba</b><span class="meta">2024 · 100M views</span></a>
+        <a class="polaroid" style="--tilt:2deg" href="https://www.youtube.com/watch?v=AAsRtnbDs-0" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/AAsRtnbDs-0/hqdefault.jpg" alt="Stellar Stellar · THE FIRST TAKE music video thumbnail" loading="lazy" width="480" height="360"><b>Stellar Stellar · THE FIRST TAKE</b><span class="meta">2023 · one take</span></a>
+        <a class="polaroid" style="--tilt:-1.5deg" href="https://www.youtube.com/watch?v=vQHVGXdcqEQ" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/vQHVGXdcqEQ/hqdefault.jpg" alt="NEXT COLOR PLANET music video thumbnail" loading="lazy" width="480" height="360"><b>NEXT COLOR PLANET</b><span class="meta">2020 · first single</span></a>
+        <a class="polaroid is-square" style="--tilt:1deg" href="https://musicbrainz.org/release-group/f679e9e5-e983-4008-9a29-f2126c9dac97" target="_blank" rel="noopener"><img src="https://coverartarchive.org/release-group/f679e9e5-e983-4008-9a29-f2126c9dac97/front-250" alt="Still Still Stellar album cover" loading="lazy" width="250" height="250"><b>Still Still Stellar</b><span class="meta">2021 · first album</span></a>
+        <a class="polaroid is-square" style="--tilt:-2deg" href="https://musicbrainz.org/release-group/75082e3f-d4d3-4c38-a77b-c7f22aab28aa" target="_blank" rel="noopener"><img src="https://coverartarchive.org/release-group/75082e3f-d4d3-4c38-a77b-c7f22aab28aa/front-250" alt="Specter album cover" loading="lazy" width="250" height="250"><b>Specter</b><span class="meta">2023 · second album</span></a>
+        </div>
+        <p class="meta dim credit">images are from her official music videos on YouTube and from the Cover Art Archive. all rights belong to their owners. this is a fan tribute, not affiliated with hololive or Cover Corp.</p>
+      </div>
+    </section>
+  </template>
+
+  <template data-win="notes" data-title="hyperfixations" data-icon="i-note" data-color="#c9f0ff" data-place="desk" data-size="640x560">
+    <div class="notes" data-notes><p class="dim">flipping through the notebook…</p></div>
   </template>
 
   <template data-win="settings" data-resize="fixed" data-title="settings" data-icon="i-gear" data-color="#d6e2f5" data-place="none" data-size="340x270">

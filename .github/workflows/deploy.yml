@@ -27,6 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Build posts
+        run: node scripts/posts.mjs
       - name: Snapshot ListenBrainz
         run: node scripts/snapshot.mjs
       - uses: actions/upload-pages-artifact@v3
