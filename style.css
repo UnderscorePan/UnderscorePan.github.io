@@ -553,6 +553,8 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 .polaroid:hover, .polaroid:focus-visible { transform: rotate(0deg) translateY(-4px) scale(1.03); box-shadow: 6px 9px 0 rgba(27, 44, 120, .2); z-index: 1; }
 .polaroid img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 2px; background: var(--paper-2); }
 .polaroid.is-square img { aspect-ratio: 1; }
+.polaroid.is-fav { position: relative; background: #fff8dc; border-color: #c9a227; box-shadow: 4px 5px 0 rgba(201, 162, 39, .35); }
+.polaroid.is-fav::before { content: "★ fave"; position: absolute; top: -10px; right: -8px; z-index: 1; font: 700 11px/1 var(--round); color: var(--navy); background: #ffe7a3; border: 2px solid #c9a227; border-radius: 999px; padding: 3px 8px; transform: rotate(8deg); }
 .polaroid b { font-size: 13px; line-height: 1.3; }
 .polaroid .meta { opacity: .6; }
 .credit { margin: 4px 0 0; }
