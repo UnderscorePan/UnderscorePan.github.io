@@ -16,6 +16,9 @@ function inline(text) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${code[i]}</code>`);
 }
 
+// A YouTube link alone on its line becomes a thumbnail card that opens the video.
+const YOUTUBE = /^(?:https?:\/\/)?(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})\S*$/;
+
 export function markdown(src) {
   const lines = src.replace(/\r/g, "").split("\n");
   const out = [];
@@ -48,6 +51,17 @@ export function markdown(src) {
       for (; i < lines.length && /^\s*([-*]|\d+\.)\s/.test(lines[i]); i++) items.push(`<li>${inline(lines[i].replace(/^\s*([-*]|\d+\.)\s/, ""))}</li>`);
       i--;
       out.push(ordered ? `<ol>${items.join("")}</ol>` : `<ul>${items.join("")}</ul>`);
+    } else if (YOUTUBE.test(line.trim())) {
+      flush();
+      const id = line.trim().match(YOUTUBE)[1];
+      out.push(`<a class="post-video" href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener" aria-label="watch on YouTube"><img src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt="" loading="lazy"><span aria-hidden="true">▶</span></a>`);
+    } else if (/^\|.*\|\s*$/.test(line) && /^\|[\s:|-]+\|\s*$/.test(lines[i + 1] || "")) {
+      flush();
+      const cells = (l, tag) => l.trim().slice(1, -1).split("|").map((c) => `<${tag}>${inline(c.trim())}</${tag}>`).join("");
+      const rows = [];
+      for (i += 2; i < lines.length && /^\|.*\|\s*$/.test(lines[i]); i++) rows.push(`<tr>${cells(lines[i], "td")}</tr>`);
+      i--;
+      out.push(`<div class="post-table"><table><thead><tr>${cells(line, "th")}</tr></thead><tbody>${rows.join("")}</tbody></table></div>`);
     } else if (!line.trim()) flush();
     else para.push(line.trim());
   }
@@ -65,7 +79,7 @@ export function parsePost(file, raw) {
   const body = m ? m[2] : raw;
   const slug = file.replace(/\.md$/, "");
   const date = meta.date || (slug.match(/^\d{4}-\d{2}-\d{2}/) || [""])[0];
-  const text = body.replace(/```[\s\S]*?```/g, "").replace(/[#>*_`~\[\]()!-]/g, "").replace(/\s+/g, " ").trim();
+  const text = body.replace(/```[\s\S]*?```/g, "").replace(/!\[[^\]]*\]\([^)]*\)|https?:\/\/\S+/g, "").replace(/[#>*_`~\[\]()!|-]/g, "").replace(/\s+/g, " ").trim();
   return {
     slug,
     title: meta.title || slug,

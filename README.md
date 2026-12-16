@@ -30,7 +30,7 @@ Then open http://localhost:8000. `serve.py` is a tiny static server that support
 
 ## Writing a post
 
-**From the site (easiest):** open https://underscorepan.github.io/#write. The writing desk has a live preview, image uploads, drafts, editing and deleting. It saves posts straight into this repo through GitHub, so it only works with my own GitHub key:
+**From the site (easiest):** open https://underscorepan.github.io/#write. The writing desk has a formatting toolbar (Ctrl+B, Ctrl+I, Ctrl+K, Ctrl+S), a live preview, drafts, editing and deleting. Paste or drop pictures straight into the text: photos are shrunk to 1600px before upload. A YouTube link on its own line becomes a video card, and Markdown tables work. Unsaved work survives a reload, and the desk warns before you lose it. It saves posts straight into this repo through GitHub, so it only works with my own GitHub key:
 
 1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) with access to **only this repository** and **Contents: read and write**, nothing else, and an expiry date.
 2. Paste it into the writing desk once per device. It's stored only in that browser; **lock** forgets it.
