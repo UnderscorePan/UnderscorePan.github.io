@@ -57,10 +57,14 @@ The music stats come live from ListenBrainz. ListenBrainz sometimes answers brow
 | `posts/` | Hyperfixation posts, one Markdown file each |
 | `desk.js` | Desk icons you can drag, box-select and right-click; the layout is saved per browser |
 | `sfx.js` | Click sounds, synthesized with the Web Audio API |
+| `game.js` | *drill drop*, a falling-block puzzle game |
+| `lariat.js` | *double lariat*: click her to spin |
 | `write.js` | The private writing desk at `#write` |
+| `audio/` | Background songs for the site, the game and double lariat |
+| `assets/` | The profile picture, post images and the double lariat frames |
 | `scripts/markdown.mjs` | The post format, shared by the build and the writing desk |
 | `scripts/posts.mjs` | Builds the posts into the site on deploy |
 | `scripts/snapshot.mjs` | Saves a copy of the stats for the deploy |
 | `.github/workflows/deploy.yml` | Deploys the site and refreshes the stats every 15 minutes |
 
-The art is original. The song belongs to its rights holders.
+The songs belong to their rights holders.

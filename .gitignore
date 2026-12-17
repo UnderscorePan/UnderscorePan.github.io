@@ -1,3 +1,10 @@
 __pycache__/
 .claude/
 data/
+
+# Never publish secrets or private notes, even by accident
+.env
+.env.*
+*.pem
+*.key
+WRITING-WITH-CLAUDE.md

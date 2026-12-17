@@ -237,7 +237,8 @@
   }
 
   /* ---------- renderers ---------- */
-  const link = (url, inner, cls = "") => `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener">${inner}</a>`;
+  // Listen data can carry any URL; only web links become clickable.
+  const link = (url, inner, cls = "") => `<a class="${cls}" href="${/^https?:\/\//i.test(url) ? esc(url) : PROFILE}" target="_blank" rel="noopener">${inner}</a>`;
   const offline = `<p class="dim m-empty">the signal from listenbrainz got lost. try again in a bit ✦</p>`;
   const plural = (n, word) => `${fmt(n)} ${word}${Math.round(n) === 1 ? "" : "s"}`;
   const hoursText = (min) => (min >= 90 ? `${(min / 60).toFixed(1)} hrs` : plural(min, "min"));
