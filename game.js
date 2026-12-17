@@ -62,33 +62,33 @@
   const pref = { music: true, volume: 0.15, best: 0, ...store.get("game", {}) };
   const savePref = () => store.set("game", pref);
 
-  function block(color, size) {
-    const c = Object.assign(document.createElement("canvas"), { width: size * 2, height: size * 2 });
+  // Blocks are 8×8 pixel tiles drawn crisp at any size: dark rim, lit top-left edge, shaded bottom-right, one glint.
+  const TILE = [".RRRRRR.", "RLLLLLLR", "RLGBBBDR", "RLBBBBDR", "RLBBBBDR", "RLBBBBDR", "RDDDDDDR", ".RRRRRR."];
+  const NAVY = "#0d1850";
+  const mix = (a, b, t) =>
+    "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
+  function tile(color, ghost) {
+    const c = Object.assign(document.createElement("canvas"), { width: 8, height: 8 });
     const g = c.getContext("2d");
-    g.scale(2, 2);
-    const r = 4;
-    const path = () => {
-      g.beginPath();
-      g.roundRect(1, 1, size - 2, size - 2, r);
-    };
-    path();
-    g.fillStyle = color;
-    g.fill();
-    const shine = g.createLinearGradient(0, 0, 0, size);
-    shine.addColorStop(0, "rgba(255,255,255,.45)");
-    shine.addColorStop(0.45, "rgba(255,255,255,.08)");
-    shine.addColorStop(1, "rgba(13,24,80,.28)");
-    g.fillStyle = shine;
-    g.fill();
-    g.lineWidth = 1.5;
-    g.strokeStyle = "rgba(13,24,80,.55)";
-    g.stroke();
-    g.fillStyle = "rgba(255,255,255,.55)";
-    g.fillRect(4, 3.5, size * 0.35, 2);
+    const paint = ghost
+      ? { R: color, L: color + "30", G: color + "30", B: color + "30", D: color + "30" }
+      : { R: mix(color, NAVY, 0.55), L: mix(color, "#ffffff", 0.45), G: "#ffffff", B: color, D: mix(color, NAVY, 0.25) };
+    TILE.forEach((row, y) => [...row].forEach((k, x) => k !== "." && ((g.fillStyle = paint[k]), g.fillRect(x, y, 1, 1))));
     return c;
   }
   const sprites = {};
-  const sprite = (type, size) => (sprites[type + size] ||= block(COLORS[type], size));
+  const sprite = (type, ghost = false) => (sprites[type + ghost] ||= tile(COLORS[type], ghost));
+
+  // A line for every clear, from 重音テト lore: an April Fools' prank on 2ch in 2008, a chimera, "31", 159.5 cm,
+  // French bread, Teto Territory and the "Pearto" pear meme.
+  const QUIPS = {
+    1: ["+1 baguette", "drills, not twintails", "still 31", "pearto approves", "april fools since 2008"],
+    2: ["teto territory: expanding", "double baguette", "chimera certified", "the drills are spinning"],
+    3: ["triple-baked", "the prank that never ended", "159.5 cm of pure skill", "chimera mode"],
+    4: ["april fools? no, a quad", "full drill, full bread"],
+    spin: ["drill spin!", "spun like a drill"],
+  };
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
   onOpen.game = (el) => {
     const root = $(".dd", el);
@@ -220,12 +220,12 @@
       if (cells.every(([, y]) => y < HIDDEN)) return gameOver();
       const full = [];
       g.board.forEach((row, y) => row.every(Boolean) && full.push(y));
+      g.clearing = full;
       award(full.length, spin);
       g.piece = null;
       g.holdUsed = false;
       if (full.length) {
         g.phase = "clear";
-        g.clearing = full;
         g.clearT = 0;
         for (const y of full) burst(y);
       } else spawn();
@@ -265,8 +265,9 @@
       }
       g.score += total;
       if (n) sfx.play(n === 4 ? "open" : "close", { pitch: 1 + n * 0.1 });
-      if (labels.length) pop(labels, total, n === 4 || spin === "full");
-      if (n === 4) teto();
+      if (labels.length) pop(labels, total, n === 4 || spin === "full", n ? pick(spin === "full" ? QUIPS.spin : QUIPS[n]) : "");
+      if (n) cheer(n);
+      if (n === 4) flyby();
       if (g.level > before) levelUp();
       if (n && g.lines >= 31 && g.lines - n < 31) toast("31 lines! just like teto's age ✦");
       music.playbackRate = 1 + Math.min(g.level - 1, 10) * 0.015;
@@ -397,10 +398,10 @@
       }
       fx.flash = 1;
     }
-    function pop(labels, points, big) {
+    function pop(labels, points, big, quip = "") {
       const p = document.createElement("div");
       p.className = "dd-popup" + (big ? " is-big" : "");
-      p.innerHTML = labels.map((l) => `<b>${l}</b>`).join("") + (points ? `<span>+${points.toLocaleString()}</span>` : "");
+      p.innerHTML = labels.map((l) => `<b>${l}</b>`).join("") + (points ? `<span>+${points.toLocaleString()}</span>` : "") + (quip ? `<i class="dd-quip">${quip}</i>` : "");
       p.addEventListener("animationend", () => p.remove(), { once: true });
       $$(".dd-pops").append(p);
     }
@@ -408,17 +409,30 @@
       pop([text], 0, false);
     }
     function levelUp() {
-      pop([`level ${g.level}`], 0, false);
+      pop([`level ${g.level}`], 0, false, "teto territory grows");
       root.classList.remove("is-levelup");
       void root.offsetWidth;
       root.classList.add("is-levelup");
     }
-    // Four lines at once: teto spins hard and a baguette flies across the board.
-    function teto() {
+    // Every clear spins the drills up, harder for more lines, and pops a little baguette out of each cleared row.
+    function cheer(n) {
       const fig = $$(".dd-teto");
+      fig.style.setProperty("--spins", n * 2);
       fig.classList.remove("is-cheer");
       void fig.offsetWidth;
       fig.classList.add("is-cheer");
+      for (const y of g.clearing) {
+        const crumb = document.createElement("div");
+        crumb.className = "dd-crumb";
+        crumb.style.top = `${(y - HIDDEN) * CELL - 6}px`;
+        crumb.style.left = `${15 + Math.random() * 55}%`;
+        crumb.innerHTML = `<svg viewBox="0 0 120 40" aria-hidden="true"><use href="#dd-bread"/></svg>`;
+        crumb.addEventListener("animationend", () => crumb.remove(), { once: true });
+        $$(".dd-pops").append(crumb);
+      }
+    }
+    // Four lines at once: a big baguette flies across the board.
+    function flyby() {
       const bread = document.createElement("div");
       bread.className = "dd-bread";
       bread.innerHTML = `<svg viewBox="0 0 120 40" aria-hidden="true"><use href="#dd-bread"/></svg><b lang="ja">テト!</b>`;
@@ -435,15 +449,15 @@
           ? `<p class="dd-logo">drill drop</p><p class="meta">a falling-block puzzle · with <span lang="ja">「テトリス」</span> on the speakers</p><button type="button" class="pill" data-dd="start">play ▸</button><p class="meta dim">or press Enter · best ${pref.best.toLocaleString()}</p>`
           : kind === "pause"
           ? `<p class="dd-logo">paused</p><button type="button" class="pill" data-dd="pause">resume ▸</button><p class="meta dim">Esc to resume · R to restart</p>`
-          : `<p class="dd-logo">game over</p><p class="dd-final">${g.score.toLocaleString()}</p><p class="meta">${best ? "new best! ✦" : `best ${pref.best.toLocaleString()}`} · ${g.lines} lines · level ${g.level}</p><button type="button" class="pill" data-dd="start">again ▸</button><p class="meta dim">or press Enter</p>`;
+          : `<p class="dd-logo">game over</p><p class="dd-final">${g.score.toLocaleString()}</p><p class="meta">${best ? "new best! ✦" : `best ${pref.best.toLocaleString()}`} · ${g.lines} lines · level ${g.level}</p><button type="button" class="pill" data-dd="start">again ▸</button><p class="meta dim">chimeras don't quit · press Enter</p>`;
     }
 
     /* ---------- drawing ---------- */
     function drawPiece(c, type, x0, y0, size) {
-      for (const [x, y] of rotated[type][0]) c.drawImage(sprite(type, size), x0 + x * size, y0 + y * size, size, size);
+      for (const [x, y] of rotated[type][0]) c.drawImage(sprite(type), x0 + x * size, y0 + y * size, size, size);
     }
     function preview(canvas, types, dim) {
-      const size = 14;
+      const size = 16;
       const c = canvas.getContext("2d");
       const w = 5 * size;
       const h = 3 * size;
@@ -454,6 +468,7 @@
         canvas.style.height = h * types.length + "px";
       }
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      c.imageSmoothingEnabled = false;
       c.clearRect(0, 0, w, h * types.length);
       c.globalAlpha = dim ? 0.35 : 1;
       types.forEach((type, i) => {
@@ -472,6 +487,7 @@
       const W = COLS * CELL;
       const H = ROWS * CELL;
       ctx.save();
+      ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, W, H);
       if (fx.shake > 0.1) ctx.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake);
       ctx.strokeStyle = "rgba(170,215,255,.07)";
@@ -492,11 +508,11 @@
             const squeeze = Math.max(0, 1 - Math.max(0, t - 0.35) / 0.65);
             const cx = W / 2 + (px + CELL / 2 - W / 2) * squeeze;
             ctx.globalAlpha = squeeze;
-            ctx.drawImage(sprite(type, CELL), cx - (CELL * squeeze) / 2, py + (CELL * (1 - squeeze)) / 2, CELL * squeeze, CELL * squeeze);
+            ctx.drawImage(sprite(type), cx - (CELL * squeeze) / 2, py + (CELL * (1 - squeeze)) / 2, CELL * squeeze, CELL * squeeze);
             ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.9 - t * 1.6)})`;
             ctx.fillRect(cx - (CELL * squeeze) / 2, py, CELL * squeeze, CELL);
             ctx.globalAlpha = 1;
-          } else ctx.drawImage(sprite(type, CELL), px, py, CELL, CELL);
+          } else ctx.drawImage(sprite(type), px, py, CELL, CELL);
         }
       }
 
@@ -515,19 +531,10 @@
       if (g.piece) {
         const ghost = { ...g.piece };
         while (fits({ ...ghost, y: ghost.y + 1 })) ghost.y++;
-        ctx.strokeStyle = COLORS[g.piece.type];
-        ctx.fillStyle = COLORS[g.piece.type] + "22";
-        ctx.lineWidth = 1.5;
-        for (const [x, y] of cellsOf(ghost)) {
-          if (y < HIDDEN) continue;
-          ctx.beginPath();
-          ctx.roundRect(x * CELL + 2.5, (y - HIDDEN) * CELL + 2.5, CELL - 5, CELL - 5, 4);
-          ctx.fill();
-          ctx.stroke();
-        }
+        for (const [x, y] of cellsOf(ghost)) if (y >= HIDDEN) ctx.drawImage(sprite(g.piece.type, true), x * CELL, (y - HIDDEN) * CELL, CELL, CELL);
         // a piece sitting on the ground fades a touch as its lock timer runs out
         ctx.globalAlpha = grounded() ? 1 - (g.lock / LOCK_DELAY) * 0.35 : 1;
-        for (const [x, y] of cellsOf(g.piece)) if (y >= HIDDEN) ctx.drawImage(sprite(g.piece.type, CELL), x * CELL, (y - HIDDEN) * CELL, CELL, CELL);
+        for (const [x, y] of cellsOf(g.piece)) if (y >= HIDDEN) ctx.drawImage(sprite(g.piece.type), x * CELL, (y - HIDDEN) * CELL, CELL, CELL);
         ctx.globalAlpha = 1;
       }
 
