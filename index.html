@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=dev">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -343,14 +343,8 @@
     </section>
   </template>
 
-  <template data-win="lariat" data-title="double lariat" data-icon="i-lariat" data-color="#ffd0e0" data-place="desk" data-size="300x470" data-resize="fixed">
-    <div class="dl">
-      <button type="button" class="dl-stage" aria-label="Spin her">
-        <span class="dl-girl"></span>
-      </button>
-      <p class="meta dim dl-hint">click her to spin · spins: <b data-dl="count">0</b></p>
-      <label class="dl-vol meta"><span>♪ volume</span><input type="range" data-dl="volume" min="0" max="0.6" step="0.01" value="0.15" aria-label="song volume"></label>
-    </div>
+  <template data-win="notes" data-title="hyperfixations" data-icon="i-note" data-color="#c9f0ff" data-place="desk" data-size="640x560">
+    <div class="notes" data-notes><p class="dim">flipping through the notebook…</p></div>
   </template>
 
   <template data-win="game" data-title="drill drop" data-icon="i-blocks" data-color="#ffc2cf" data-place="desk" data-size="700x640">
@@ -416,8 +410,14 @@
     </div>
   </template>
 
-  <template data-win="notes" data-title="hyperfixations" data-icon="i-note" data-color="#c9f0ff" data-place="desk" data-size="640x560">
-    <div class="notes" data-notes><p class="dim">flipping through the notebook…</p></div>
+  <template data-win="lariat" data-title="double lariat" data-icon="i-lariat" data-color="#ffd0e0" data-place="desk" data-size="300x470" data-resize="fixed">
+    <div class="dl">
+      <button type="button" class="dl-stage" aria-label="Spin her">
+        <span class="dl-girl"></span>
+      </button>
+      <p class="meta dim dl-hint">click her to spin · spins: <b data-dl="count">0</b></p>
+      <label class="dl-vol meta"><span>♪ volume</span><input type="range" data-dl="volume" min="0" max="0.6" step="0.01" value="0.15" aria-label="song volume"></label>
+    </div>
   </template>
 
   <template data-win="write" data-title="writing desk" data-icon="i-note" data-color="#c9f0ff" data-place="none" data-size="800x600">
@@ -435,13 +435,13 @@
   </template>
 
   <audio id="bgm" src="audio/stellar-stellar-daybreak.mp3" loop preload="auto"></audio>
-  <script src="sfx.js"></script>
-  <script src="app.js"></script>
-  <script src="desk.js"></script>
-  <script src="game.js"></script>
-  <script src="lariat.js"></script>
-  <script src="bgm.js"></script>
-  <script src="music.js"></script>
-  <script type="module" src="write.js"></script>
+  <script src="sfx.js?v=dev"></script>
+  <script src="app.js?v=dev"></script>
+  <script src="desk.js?v=dev"></script>
+  <script src="game.js?v=dev"></script>
+  <script src="lariat.js?v=dev"></script>
+  <script src="bgm.js?v=dev"></script>
+  <script src="music.js?v=dev"></script>
+  <script type="module" src="write.js?v=dev"></script>
 </body>
 </html>

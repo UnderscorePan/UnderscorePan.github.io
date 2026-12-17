@@ -38,7 +38,9 @@
     for (let c = 0; c < g.cols; c++) for (let r = 0; r < g.rows; r++) all.push([c, r]);
     const taken = new Set();
     const out = {};
-    for (const id of order) {
+    // Icons with a saved spot claim it first, so a newly added icon never bumps one the visitor placed.
+    const ranked = [...order].sort((a, b) => (a in wanted ? 0 : 1) - (b in wanted ? 0 : 1));
+    for (const id of ranked) {
       const [c, r] = wanted[id] ?? home(id);
       const want = [Math.min(c, g.cols - 1), Math.min(r, g.rows - 1)];
       const cell = taken.has(key(want)) ? all.filter((x) => !taken.has(key(x))).sort((a, b) => Math.hypot(a[0] - c, a[1] - r) - Math.hypot(b[0] - c, b[1] - r))[0] ?? want : want;
