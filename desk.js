@@ -5,9 +5,9 @@
   const box = $("#desk-icons");
   const icons = new Map([...box.querySelectorAll(".desk-icon")].map((el) => [el.dataset.open, el]));
   const ids = [...icons.keys()];
-  const CELL = { w: 104, h: 100 };
+  const CELL = { w: 108, h: 106 };
   const EDGE = { x: 14, y: 16 };
-  const ICON = { w: 92, h: 88 };
+  const ICON = { w: 92, h: 94, mid: 34 }; // mid: the glyph's centre, where selection lines meet
 
   let saved = store.get("desk", {}); // id → [col, row]: where the visitor put it
   let placed = {}; // id → [col, row]: where it is shown now (saved, fitted to this screen)
@@ -74,7 +74,7 @@
   }
   // Selected icons join up like a constellation, nearest neighbour to nearest neighbour.
   function drawLines() {
-    const pts = [...selected].filter((id) => pos.has(id)).map((id) => ({ x: pos.get(id).x + ICON.w / 2, y: pos.get(id).y + 30 }));
+    const pts = [...selected].filter((id) => pos.has(id)).map((id) => ({ x: pos.get(id).x + ICON.w / 2, y: pos.get(id).y + ICON.mid }));
     const chain = pts.length ? [pts.sort((a, b) => b.x - a.x || a.y - b.y).shift()] : [];
     while (pts.length) {
       const last = chain.at(-1);

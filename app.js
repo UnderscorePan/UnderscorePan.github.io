@@ -14,7 +14,7 @@ stats.visits++;
 const registry = new Map(
   [...document.querySelectorAll("template[data-win]")].map((t) => {
     const [w, h] = t.dataset.size.split("x").map(Number);
-    return [t.dataset.win, { template: t, title: t.dataset.title, icon: t.dataset.icon, color: t.dataset.color, place: t.dataset.place, resizable: t.dataset.resize !== "fixed", w, h }];
+    return [t.dataset.win, { template: t, title: t.dataset.title, icon: t.dataset.icon, color: t.dataset.color, glow: t.dataset.glow, place: t.dataset.place, resizable: t.dataset.resize !== "fixed", w, h }];
   })
 );
 
@@ -29,7 +29,7 @@ for (const [id, win] of registry) {
       `<button class="dock-tab" data-open="${id}" style="--tab:${win.color}"><svg><use href="#${win.icon}"/></svg>${win.title}</button>`);
   } else if (win.place === "desk") {
     $("#desk-icons").insertAdjacentHTML("beforeend",
-      `<button class="desk-icon" data-open="${id}" style="--tab:${win.color}"><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
+      `<button class="desk-icon" data-open="${id}" style="--tab:${win.color};--glow:${win.glow}"><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
   }
 }
 

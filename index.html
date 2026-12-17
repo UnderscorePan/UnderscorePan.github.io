@@ -76,6 +76,7 @@
       data-title  text on the folder tab
       data-icon   symbol id from the sprite above
       data-color  tab color
+      data-glow   a desk icon's own starlight colour
       data-place  "dock", "desk", or "none"
       data-resize "fixed" for panels whose layout should not stretch; every other window gets a corner grip
       data-size   "WIDTHxHEIGHT" in px
@@ -249,7 +250,7 @@
     </div>
   </template>
 
-  <template data-win="wish" data-resize="fixed" data-title="make a wish" data-icon="i-wish" data-color="#ffe7a3" data-place="desk" data-size="360x360">
+  <template data-win="wish" data-glow="#ffd86b" data-resize="fixed" data-title="make a wish" data-icon="i-wish" data-color="#ffe7a3" data-place="desk" data-size="360x360">
     <div class="wish">
       <div class="wish-sky" aria-hidden="true"><span class="wish-streak"></span></div>
       <p class="wish-lead">a comet passes by.<br>close your eyes and…</p>
@@ -259,7 +260,7 @@
     </div>
   </template>
 
-  <template data-win="music" data-resize="fixed" data-title="now playing" data-icon="i-music" data-color="#c3e0ff" data-place="desk" data-size="400x280">
+  <template data-win="music" data-glow="#62e3ff" data-resize="fixed" data-title="now playing" data-icon="i-music" data-color="#c3e0ff" data-place="desk" data-size="400x280">
     <div class="player" data-bgm="player">
       <button class="disc" data-bgm="toggle" aria-label="Play background music" aria-pressed="false"><span class="disc-glyph">☄</span></button>
       <div class="np-text">
@@ -273,14 +274,14 @@
     <label class="volume"><svg><use href="#i-sound"/></svg><input type="range" min="0" max="1" step="0.01" data-bgm="volume" aria-label="Volume"></label>
   </template>
 
-  <template data-win="tunes" data-title="music stats" data-icon="i-stats" data-color="#b3d4ff" data-place="desk" data-size="680x600">
+  <template data-win="tunes" data-glow="#8fb0ff" data-title="music stats" data-icon="i-stats" data-color="#b3d4ff" data-place="desk" data-size="680x600">
     <section class="sheet" data-label="tonight"><div data-music="tonight"><p class="dim m-empty">tuning in…</p></div></section>
     <section class="sheet" data-label="cover wall"><div data-music="covers"><p class="dim m-empty">tuning in…</p></div></section>
     <section class="sheet" data-label="rhythm"><div data-music="rhythm"><p class="dim m-empty">tuning in…</p></div></section>
     <section class="sheet" data-label="charts"><div data-music="charts"><p class="dim m-empty">tuning in…</p></div></section>
   </template>
 
-  <template data-win="stats" data-resize="fixed" data-title="star chart" data-icon="i-chart" data-color="#a9d2ff" data-place="desk" data-size="340x260">
+  <template data-win="stats" data-glow="#c4a4ff" data-resize="fixed" data-title="star chart" data-icon="i-chart" data-color="#a9d2ff" data-place="desk" data-size="340x260">
     <dl class="stats">
       <div><dt>your visits</dt><dd id="stat-visits">0</dd></div>
       <div><dt>comets seen</dt><dd id="stat-comets">0</dd></div>
@@ -288,7 +289,7 @@
     </dl>
   </template>
 
-  <template data-win="suisei" data-title="inspiration" data-icon="i-crown" data-color="#ffe7a3" data-place="desk" data-size="720x600">
+  <template data-win="suisei" data-glow="#ffb877" data-title="inspiration" data-icon="i-crown" data-color="#ffe7a3" data-place="desk" data-size="720x600">
     <section class="sheet" data-label="for suisei">
       <div class="ode">
         <div class="ode-hero">
@@ -352,11 +353,11 @@
     </section>
   </template>
 
-  <template data-win="notes" data-title="hyperfixations" data-icon="i-note" data-color="#c9f0ff" data-place="desk" data-size="640x560">
+  <template data-win="notes" data-glow="#7ff0c6" data-title="hyperfixations" data-icon="i-note" data-color="#c9f0ff" data-place="desk" data-size="640x560">
     <div class="notes" data-notes><p class="dim">flipping through the notebook…</p></div>
   </template>
 
-  <template data-win="game" data-title="drill drop" data-icon="i-blocks" data-color="#ffc2cf" data-place="desk" data-size="700x640">
+  <template data-win="game" data-glow="#ff8fb3" data-title="drill drop" data-icon="i-blocks" data-color="#ffc2cf" data-place="desk" data-size="700x640">
     <div class="dd" tabindex="0" aria-label="drill drop, a falling-block game">
       <aside class="dd-side">
         <section class="dd-box"><h3 class="meta">hold</h3><canvas class="dd-hold" aria-label="held piece"></canvas></section>
@@ -419,7 +420,7 @@
     </div>
   </template>
 
-  <template data-win="lariat" data-title="double lariat" data-icon="i-lariat" data-color="#ffd0e0" data-place="desk" data-size="300x470" data-resize="fixed">
+  <template data-win="lariat" data-glow="#ff9d8a" data-title="double lariat" data-icon="i-lariat" data-color="#ffd0e0" data-place="desk" data-size="300x470" data-resize="fixed">
     <div class="dl">
       <button type="button" class="dl-stage" aria-label="Spin her">
         <span class="dl-girl"></span>

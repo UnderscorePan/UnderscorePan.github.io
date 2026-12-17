@@ -71,13 +71,13 @@ svg { width: 1em; height: 1em; }
   user-select: none; -webkit-user-select: none; -webkit-user-drag: none;
 }
 .desk-icon svg {
-  width: 54px; height: 54px; color: var(--sky);
-  filter: drop-shadow(0 0 10px rgba(124, 194, 255, .7));
+  width: 60px; height: 60px; color: var(--glow, var(--sky));
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--glow, var(--sky)) 70%, transparent));
   transition: transform .2s;
 }
 .desk-icon:hover svg { transform: rotate(-8deg) scale(1.08); }
 .desk-icon span {
-  font-size: 12px; font-weight: 700; color: #fff;
+  font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap;
   background: rgba(13, 24, 80, .85); padding: 1px 8px; border-radius: 4px;
 }
 
@@ -748,7 +748,7 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 .desk-icon.is-selected { background: rgba(124, 194, 255, .13); outline-color: rgba(160, 210, 255, .55); }
 .desk-icon.is-selected span { background: var(--comet); }
 .is-free .desk-icon.is-dragging { transition: none; z-index: 3; cursor: grabbing; }
-.desk-icon.is-dragging svg { transform: scale(1.1) rotate(-4deg); filter: drop-shadow(0 0 16px rgba(160, 210, 255, .95)) drop-shadow(0 10px 10px rgba(3, 6, 25, .5)); }
+.desk-icon.is-dragging svg { transform: scale(1.1) rotate(-4deg); filter: drop-shadow(0 0 16px var(--glow, var(--sky))) drop-shadow(0 10px 10px rgba(3, 6, 25, .5)); }
 .desk-slot { position: absolute; left: 0; top: 0; width: 92px; height: 88px; border: 1.5px dashed rgba(160, 210, 255, .6); border-radius: 12px; background: rgba(124, 194, 255, .07); transition: transform .09s ease-out; pointer-events: none; }
 .desk-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .desk-lines line { stroke: rgba(170, 215, 255, .6); stroke-width: 1.2; stroke-dasharray: 2 6; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(124, 194, 255, .9)); }
