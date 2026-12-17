@@ -43,6 +43,8 @@
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.2 17 3 8.2l5.2 3.9L12 5.6l3.8 6.5L21 8.2 19.8 17zM12.00 10.30L12.59 11.79L14.19 11.89L12.95 12.91L13.35 14.46L12.00 13.60L10.65 14.46L11.05 12.91L9.81 11.89L11.41 11.79z"/><rect x="4" y="18" width="16" height="3" rx="1.2" fill="currentColor"/><circle cx="3" cy="7" r="1.7" fill="currentColor"/><circle cx="12" cy="4.3" r="1.7" fill="currentColor"/><circle cx="21" cy="7" r="1.7" fill="currentColor"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M6.5 2.5h11a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM8.5 7v1.8h8V7zm0 4v1.8h8V11zm0 4v1.8h5V15z"/><rect x="2.5" y="5" width="4" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="11" width="4" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="17" width="4" height="2" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2.5" y="12" width="6.2" height="6.2" rx="1.4"/><rect x="8.9" y="12" width="6.2" height="6.2" rx="1.4"/><rect x="15.3" y="12" width="6.2" height="6.2" rx="1.4"/><rect x="8.9" y="5.6" width="6.2" height="6.2" rx="1.4"/></g><path fill="currentColor" d="M19.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></symbol>
+    <symbol id="dd-bread" viewBox="0 0 120 40"><g transform="rotate(-8 60 20)"><rect x="6" y="9" width="108" height="24" rx="12" fill="#c9802f"/><rect x="9" y="10" width="102" height="15" rx="8" fill="#e8a65a"/><g stroke="#f7d29a" stroke-width="3.2" stroke-linecap="round"><path d="M24 14l8 8M42 13l8 8M60 13l8 8M78 13l8 8M96 14l7 7"/></g><rect x="6" y="9" width="108" height="24" rx="12" fill="none" stroke="#7a4518" stroke-width="2"/></g></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 18 9.5 8.5 15 13.5 20 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M4.5 14.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="currentColor"/><circle cx="9.5" cy="8.5" r="2.3" fill="currentColor"/><circle cx="15" cy="13.5" r="2.3" fill="currentColor"/><path d="M20 1l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/></symbol>
   </svg>
 
@@ -340,6 +342,68 @@
     </section>
   </template>
 
+  <template data-win="game" data-title="drill drop" data-icon="i-blocks" data-color="#ffc2cf" data-place="desk" data-size="700x640">
+    <div class="dd" tabindex="0" aria-label="drill drop, a falling-block game">
+      <aside class="dd-side">
+        <section class="dd-box"><h3 class="meta">hold</h3><canvas class="dd-hold" aria-label="held piece"></canvas></section>
+        <dl class="dd-stats">
+          <dt class="meta">score</dt><dd data-stat="score">0</dd>
+          <dt class="meta">best</dt><dd data-stat="best">0</dd>
+          <dt class="meta">level</dt><dd data-stat="level">1</dd>
+          <dt class="meta">lines</dt><dd data-stat="lines">0</dd>
+          <dt class="meta">time</dt><dd data-stat="time">0:00</dd>
+        </dl>
+        <details class="dd-keys" open>
+          <summary class="meta">controls</summary>
+          <ul>
+            <li><span><kbd>←</kbd><kbd>→</kbd></span>move</li>
+            <li><span><kbd>↓</kbd></span>soft drop</li>
+            <li><span><kbd>space</kbd></span>hard drop</li>
+            <li><span><kbd>↑</kbd><kbd>X</kbd></span>rotate right</li>
+            <li><span><kbd>Z</kbd><kbd>ctrl</kbd></span>rotate left</li>
+            <li><span><kbd>A</kbd></span>rotate 180°</li>
+            <li><span><kbd>C</kbd><kbd>shift</kbd></span>hold</li>
+            <li><span><kbd>esc</kbd><kbd>P</kbd></span>pause</li>
+            <li><span><kbd>R</kbd></span>restart</li>
+            <li><span><kbd>M</kbd></span>music</li>
+          </ul>
+        </details>
+      </aside>
+      <div class="dd-stage">
+        <div class="dd-well">
+          <canvas class="dd-board" aria-label="the board"></canvas>
+          <div class="dd-pops" aria-live="polite"></div>
+          <div class="dd-overlay"></div>
+        </div>
+        <div class="dd-pad" aria-label="touch controls">
+          <button type="button" data-pad="hold" aria-label="hold">hold</button>
+          <button type="button" data-pad="ccw" aria-label="rotate left">⟲</button>
+          <button type="button" data-pad="cw" aria-label="rotate right">⟳</button>
+          <button type="button" data-pad="hard" aria-label="hard drop">⤓</button>
+          <button type="button" data-pad="left" aria-label="move left">◀</button>
+          <button type="button" data-pad="soft" aria-label="soft drop">▼</button>
+          <button type="button" data-pad="right" aria-label="move right">▶</button>
+          <button type="button" data-pad="pause" aria-label="pause">❚❚</button>
+        </div>
+      </div>
+      <aside class="dd-side">
+        <section class="dd-box"><h3 class="meta">next</h3><canvas class="dd-next" aria-label="next pieces"></canvas></section>
+        <figure class="dd-teto">
+          <svg viewBox="0 0 120 96" aria-hidden="true">
+            <defs><clipPath id="dd-cone"><path d="M4 6Q20-2 36 6L20 92Z"/></clipPath></defs>
+            <g class="dd-drill" transform="translate(6 0)"><path d="M4 6Q20-2 36 6L20 92Z" fill="#e03e58"/><g clip-path="url(#dd-cone)"><g class="dd-twist" stroke="#a8203a" stroke-width="4"><path d="M-6 6l48-10M-6 20l48-10M-6 34l48-10M-6 48l48-10M-6 62l48-10M-6 76l48-10M-6 90l48-10M-6 104l48-10"/></g></g><path d="M4 6Q20-2 36 6L20 92Z" fill="none" stroke="#7d1428" stroke-width="2.4" stroke-linejoin="round"/></g>
+            <g class="dd-drill" transform="translate(114 0) scale(-1 1)"><path d="M4 6Q20-2 36 6L20 92Z" fill="#e03e58"/><g clip-path="url(#dd-cone)"><g class="dd-twist" stroke="#a8203a" stroke-width="4"><path d="M-6 6l48-10M-6 20l48-10M-6 34l48-10M-6 48l48-10M-6 62l48-10M-6 76l48-10M-6 90l48-10M-6 104l48-10"/></g></g><path d="M4 6Q20-2 36 6L20 92Z" fill="none" stroke="#7d1428" stroke-width="2.4" stroke-linejoin="round"/></g>
+            <g class="dd-loaf"><use href="#dd-bread" x="36" y="34" width="48" height="16" transform="rotate(-70 60 42)"/></g>
+          </svg>
+          <figcaption class="meta">twin drills, spinning on the beat</figcaption>
+        </figure>
+        <button type="button" class="dd-music" data-dd="music" aria-pressed="true">♪ music on</button>
+        <label class="dd-vol meta"><span>volume</span><input type="range" data-dd="volume" min="0" max="0.6" step="0.01" value="0.15" aria-label="game music volume"></label>
+        <a class="meta dim dd-credit" href="https://www.youtube.com/watch?v=Soy4jGPHr3g" target="_blank" rel="noopener">♪ <span lang="ja">テトリス</span> · 柊マグネタイト feat. 重音テトSV</a>
+      </aside>
+    </div>
+  </template>
+
   <template data-win="notes" data-title="hyperfixations" data-icon="i-note" data-color="#c9f0ff" data-place="desk" data-size="640x560">
     <div class="notes" data-notes><p class="dim">flipping through the notebook…</p></div>
   </template>
@@ -362,6 +426,7 @@
   <script src="sfx.js"></script>
   <script src="app.js"></script>
   <script src="desk.js"></script>
+  <script src="game.js"></script>
   <script src="bgm.js"></script>
   <script src="music.js"></script>
   <script type="module" src="write.js"></script>
