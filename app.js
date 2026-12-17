@@ -321,12 +321,15 @@ const sky = (() => {
     { name: "Cassiopeia", gloss: "the queen",
       stars: [[0.153, 59.15, 2.3], [0.675, 56.54, 2.2], [0.945, 60.72, 2.5], [1.43, 60.24, 2.7], [1.907, 63.67, 3.4]],
       lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
-    { name: "Cygnus", gloss: "the swan",
+    { name: "Cygnus", gloss: "the swan", group: "summer",
       stars: [[20.69, 45.28, 1.3], [20.37, 40.26, 2.2], [20.77, 33.97, 2.5], [19.75, 45.13, 2.9], [19.512, 27.96, 3.1]],
       lines: [[0, 1], [1, 4], [2, 1], [1, 3]] },
-    { name: "Lyra", gloss: "the lyre",
+    { name: "Lyra", gloss: "the lyre", group: "summer",
       stars: [[18.616, 38.78, 0.0], [18.739, 39.67, 4.7], [18.746, 37.61, 4.3], [18.908, 36.9, 4.3], [18.982, 32.69, 3.3], [18.835, 33.36, 3.5]],
       lines: [[0, 1], [0, 2], [1, 2], [2, 5], [5, 4], [4, 3], [3, 2]] },
+    { name: "Aquila", gloss: "the eagle", group: "summer",
+      stars: [[19.846, 8.87, 0.8], [19.771, 10.61, 2.7], [19.922, 6.41, 3.7], [19.425, 3.11, 3.4], [19.09, 13.86, 3.0], [19.874, 1.01, 3.9], [20.188, -0.82, 3.2], [19.104, -4.88, 3.4]],
+      lines: [[1, 0], [0, 2], [0, 3], [3, 7], [3, 4], [0, 5], [5, 6]] },
     { name: "Scorpius", gloss: "the scorpion",
       stars: [[16.091, -19.81, 2.6], [16.006, -22.62, 2.3], [15.981, -26.11, 2.9], [16.353, -25.59, 2.9], [16.49, -26.43, 1.0], [16.598, -28.22, 2.8], [16.836, -34.29, 2.3], [16.864, -38.05, 3.0],
         [16.91, -42.36, 3.6], [17.203, -43.24, 3.3], [17.622, -43.0, 1.9], [17.793, -40.13, 3.0], [17.708, -39.03, 2.4], [17.56, -37.1, 1.6], [17.513, -37.3, 2.7]],
@@ -347,13 +350,20 @@ const sky = (() => {
       stars: [[15.549, 31.36, 4.1], [15.464, 29.11, 3.7], [15.578, 26.71, 2.2], [15.712, 26.3, 3.8], [15.826, 26.07, 4.6], [15.96, 26.88, 4.1]],
       lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]] },
   ];
-  // Flatten each constellation around its own centre, with east to the left as it looks from the ground.
-  const SHAPES = CONSTELLATIONS.map((c) => {
-    const ra0 = c.stars.reduce((s, [r]) => s + r, 0) / c.stars.length;
-    const dec0 = c.stars.reduce((s, [, d]) => s + d, 0) / c.stars.length;
-    const pts = c.stars.map(([r, d, mag]) => ({ dx: -(r - ra0) * 15 * Math.cos((dec0 * Math.PI) / 180), dy: -(d - dec0), mag }));
-    const xs = pts.map((p) => p.dx), ys = pts.map((p) => p.dy);
-    return { ...c, pts, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  // Asterisms are patterns of bright stars from several constellations; each star is [constellation, star index].
+  const ASTERISMS = [
+    { name: "Summer Triangle", gloss: "vega, deneb and altair", group: "summer", stars: [["Lyra", 0], ["Cygnus", 0], ["Aquila", 0]] },
+  ];
+  // Constellations that share a group keep their real places relative to each other, so they place as one unit.
+  // Each star is flattened with its own cos(dec), east to the left as it looks from the ground.
+  const UNITS = Object.values(CONSTELLATIONS.reduce((g, c) => ((g[c.group || c.name] ||= []).push(c), g), {})).map((parts) => {
+    const all = parts.flatMap((c) => c.stars);
+    const ra0 = all.reduce((s, [r]) => s + r, 0) / all.length;
+    const flat = ([r, d, mag]) => ({ dx: -(r - ra0) * 15 * Math.cos((d * Math.PI) / 180), dy: -d, mag });
+    const pts = all.map(flat), xs = pts.map((p) => p.dx), ys = pts.map((p) => p.dy);
+    const [mx, my] = [(Math.max(...xs) + Math.min(...xs)) / 2, (Math.max(...ys) + Math.min(...ys)) / 2];
+    const shapes = parts.map((c) => ({ ...c, pts: c.stars.map(flat).map((p) => ({ ...p, dx: p.dx - mx, dy: p.dy - my })) }));
+    return { shapes, asterisms: ASTERISMS.filter((a) => a.group === parts[0].group), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
   });
 
   let W = 0, H = 0, dpr = 1;
@@ -579,22 +589,34 @@ const sky = (() => {
     });
   }
 
-  // Scatter a shuffled subset of the real constellations over open sky, none overlapping, all above the skyline.
+  // Scatter the units over open sky in a shuffled order, none overlapping, all above the skyline.
   function placeFigures() {
     const scale = Math.max(5, Math.min(9, Math.min(W, H) / 95)); // pixels per degree of sky
-    const placed = [];
-    for (const shape of [...SHAPES].sort(() => Math.random() - 0.5)) {
-      const w = shape.w * scale, h = shape.h * scale;
+    const boxes = [], placed = [];
+    const star = (cx, cy, p) => {
+      const b = Math.max(0.5, Math.min(1, 0.95 - p.mag * 0.1));
+      return { x: cx + p.dx * scale, y: cy + p.dy * scale, b, temp: pickTemp(), depth: 0.25 + b * 0.75, low: 0, phase: Math.random() * 6.28, r1: rand(0.0014, 0.0032), r2: rand(0.0041, 0.0077) };
+    };
+    // The big grouped unit goes first so it always finds room; the rest come in a fresh order each visit.
+    const order = [...UNITS].sort(() => Math.random() - 0.5).sort((a, b) => b.asterisms.length - a.asterisms.length);
+    for (const unit of order) {
+      const w = unit.w * scale, h = unit.h * scale;
       for (let tries = 0; tries < 40; tries++) {
         const cx = rand(w / 2 + 20, W - w / 2 - 20), cy = rand(h / 2 + 50, H * 0.72 - h / 2);
         const box = { x0: cx - w / 2 - 30, x1: cx + w / 2 + 30, y0: cy - h / 2 - 30, y1: cy + h / 2 + 30 };
         if (box.x0 < 0 || box.x1 > W || cy - h / 2 < 40) continue;
-        if (placed.some((p) => box.x0 < p.box.x1 && box.x1 > p.box.x0 && box.y0 < p.box.y1 && box.y1 > p.box.y0)) continue;
-        const members = shape.pts.map((p) => {
-          const b = Math.max(0.5, Math.min(1, 0.95 - p.mag * 0.1));
-          return { x: cx + p.dx * scale, y: cy + p.dy * scale, b, temp: pickTemp(), depth: 0.25 + b * 0.75, low: 0, phase: Math.random() * 6.28, r1: rand(0.0014, 0.0032), r2: rand(0.0041, 0.0077) };
-        });
-        placed.push({ shape, box, members, glow: 0, flash: 0 });
+        if (boxes.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) continue;
+        boxes.push(box);
+        const byName = {};
+        for (const shape of unit.shapes) {
+          const members = shape.pts.map((p) => star(cx, cy, p));
+          byName[shape.name] = members;
+          placed.push({ shape, members, glow: 0, flash: 0 });
+        }
+        for (const a of unit.asterisms) {
+          const members = a.stars.map(([name, i]) => byName[name][i]);
+          placed.push({ shape: { ...a, lines: members.map((_, i) => [i, (i + 1) % members.length]) }, members, asterism: true, glow: 0, flash: 0 });
+        }
         break;
       }
     }
@@ -613,7 +635,7 @@ const sky = (() => {
     skyline = paintSkyline();
     stars = makeStars();
     figures = placeFigures();
-    stars.push(...figures.flatMap((f) => f.members));
+    stars.push(...figures.filter((f) => !f.asterism).flatMap((f) => f.members));
   }
 
   function launch(force = false) {
@@ -670,7 +692,11 @@ const sky = (() => {
 
   // The real constellation under the cursor traces itself in; a click names it for a moment.
   const HOVER = 70;
-  const reach = (f) => Math.min(...f.members.map((s) => { const [x, y] = screen(s); return Math.hypot(x - pointer.x, y - pointer.y); }));
+  const inside = (pts, x, y) => pts.reduce((inn, [ax, ay], i) => {
+    const [bx, by] = pts[(i + 1) % pts.length];
+    return (ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax ? !inn : inn;
+  }, false);
+  const reach = (f) => f.asterism ? (inside(f.members.map(screen), pointer.x, pointer.y) ? HOVER - 1 : Infinity) : Math.min(...f.members.map((s) => { const [x, y] = screen(s); return Math.hypot(x - pointer.x, y - pointer.y); }));
   function drawConstellation(dt) {
     pointer.presence += (pointer.target - pointer.presence) * 0.06;
     ctx.lineWidth = 1;
@@ -680,7 +706,8 @@ const sky = (() => {
       const want = Math.max(pointer.presence > 0.02 && reach(f) < HOVER ? pointer.presence : 0, Math.min(1, f.flash * 2));
       f.glow = reduceMotion ? want : f.glow + (want - f.glow) * 0.08;
       if (f.glow < 0.02) continue;
-      ctx.strokeStyle = `rgba(170,220,255,${0.5 * f.glow})`;
+      ctx.strokeStyle = f.asterism ? `rgba(255,216,107,${0.45 * f.glow})` : `rgba(170,220,255,${0.5 * f.glow})`;
+      ctx.setLineDash(f.asterism ? [3, 7] : []);
       for (const [i, j] of f.shape.lines) {
         const [ax, ay] = screen(f.members[i]), [bx, by] = screen(f.members[j]);
         const ang = Math.atan2(by - ay, bx - ax), gap = 5;
@@ -689,6 +716,7 @@ const sky = (() => {
         ctx.lineTo(bx - Math.cos(ang) * gap, by - Math.sin(ang) * gap);
         ctx.stroke();
       }
+      ctx.setLineDash([]);
       ctx.globalAlpha = 0.5 * f.glow;
       for (const s of f.members) { const [x, y] = screen(s); ctx.drawImage(sprites[1], x - 9, y - 9, 18, 18); }
       ctx.globalAlpha = 1;
