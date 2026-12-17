@@ -842,9 +842,9 @@ const sky = (() => {
   });
   if (reduceMotion) frame(0, 0);
   else requestAnimationFrame(loop);
-  // Light a figure and hand back its name, for the desk's right-click menu.
+  // Light a figure and hand back its name, for the desk's right-click menu. Anywhere inside an asterism counts as it.
   function touch(x, y) {
-    const f = figureAt(x, y);
+    const f = figures.find((g) => g.asterism && inside(g.members.map(screen), x, y)) ?? figureAt(x, y);
     if (f) f.flash = 1;
     if (f && reduceMotion) { frame(0, 0); setTimeout(() => frame(0, 2600), 2600); }
     return f?.shape.name;
