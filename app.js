@@ -184,13 +184,13 @@ addEventListener("keydown", (e) => {
 
 /* ---------- per-window behavior ---------- */
 const WISHES = [
-  "a comet heard you. it's on its way ☄",
-  "your wish was caught in a tail of stardust ✦",
+  "a comet heard you. it's on its way.",
+  "your wish was caught in a tail of stardust.",
   "granted, probably. the stars are busy tonight.",
-  "today you will be a little bit cuter than yesterday ★",
+  "today you will be a little bit cuter than yesterday.",
   "the universe says: ship it.",
   "wish received. please allow 3–5 light years.",
-  "something bright is coming your way ✧",
+  "something bright is coming your way.",
 ];
 
 /* ---------- hyperfixations: posts are Markdown files built into data/posts.json at deploy (scripts/posts.mjs) ---------- */
@@ -241,10 +241,28 @@ const onOpen = {
     if (reduceMotion) $(".big-comet", el).pauseAnimations();
   },
   wish(el) {
+    const box = $(".wish", el);
+    const out = $("#wish-out", el);
+    const count = $("#wish-count", el);
+    // A little sky of its own: a scatter of stars that twinkle out of step.
+    const skyBox = $(".wish-sky", el);
+    for (let i = 0; i < 26; i++) {
+      const s = document.createElement("i");
+      s.style.cssText = `left:${Math.random() * 100}%;top:${Math.random() * 100}%;--d:${(Math.random() * 3).toFixed(2)}s;--s:${(1 + Math.random() * 2).toFixed(1)}px`;
+      skyBox.append(s);
+    }
+    count.textContent = stats.wishes;
     $("#wish-btn", el).addEventListener("click", () => {
-      $("#wish-out", el).textContent = WISHES[Math.floor(Math.random() * WISHES.length)];
+      let next;
+      do next = WISHES[Math.floor(Math.random() * WISHES.length)];
+      while (next === out.textContent && WISHES.length > 1);
+      out.textContent = next;
       stats.wishes++;
+      count.textContent = stats.wishes;
       saveStats();
+      box.classList.remove("is-wishing");
+      void box.offsetWidth;
+      box.classList.add("is-wishing");
       sky.launch(true);
     });
   },
@@ -708,22 +726,104 @@ const sky = (() => {
   return { launch };
 })();
 
-/* ---------- stardust cursor ---------- */
-let lastDust = 0;
-addEventListener("pointermove", (e) => {
-  if (!settings.trail || reduceMotion || e.pointerType !== "mouse") return;
-  const now = performance.now();
-  if (now - lastDust < 45) return;
-  lastDust = now;
-  const d = document.createElement("span");
-  d.className = "stardust";
-  d.textContent = ["✦", "★", "·", "✧"][Math.floor(Math.random() * 4)];
-  d.style.left = e.clientX + 6 + "px";
-  d.style.top = e.clientY + 6 + "px";
-  d.style.setProperty("--dx", (Math.random() * 30 - 15).toFixed(0) + "px");
-  d.addEventListener("animationend", () => d.remove(), { once: true });
-  document.body.append(d);
-});
+/* ---------- comet cursor: a tapered tail of light, shedding a few stars when you move fast ---------- */
+(() => {
+  const TAIL_MS = 260; // how long a point of the tail lingers
+  const COLORS = ["#ffffff", "#bfe6ff", "#7cc2ff", "#62e3ff", "#ffd86b"];
+  const canvas = Object.assign(document.createElement("canvas"), { className: "comet-cursor" });
+  canvas.setAttribute("aria-hidden", "true");
+  document.body.append(canvas);
+  const g = canvas.getContext("2d");
+  const tail = []; // { x, y, t }
+  const sparks = []; // { x, y, vx, vy, r, spin, color, life }
+  let dpr = 1;
+  let running = false;
+
+  const fit = () => {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    canvas.width = innerWidth * dpr;
+    canvas.height = innerHeight * dpr;
+  };
+  fit();
+  addEventListener("resize", fit);
+
+  function star(x, y, r, spin) {
+    g.save();
+    g.translate(x, y);
+    g.rotate(spin);
+    g.beginPath();
+    for (let i = 0; i < 4; i++) {
+      g.rotate(Math.PI / 2);
+      g.quadraticCurveTo(r * 0.18, r * 0.18, 0, r);
+    }
+    g.fill();
+    g.restore();
+  }
+
+  function draw(now) {
+    while (tail.length && now - tail[0].t > TAIL_MS) tail.shift();
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, innerWidth, innerHeight);
+    g.lineCap = "round";
+    // Two passes: a wide blue glow, then a thin white core, both tapering toward the oldest point.
+    for (const [color, width, alpha] of [["124,194,255", 7, 0.45], ["255,255,255", 2.4, 0.85]]) {
+      for (let i = 1; i < tail.length; i++) {
+        const k = 1 - (now - tail[i].t) / TAIL_MS;
+        g.strokeStyle = `rgba(${color},${(k * alpha).toFixed(3)})`;
+        g.lineWidth = 0.5 + k * width;
+        g.beginPath();
+        g.moveTo(tail[i - 1].x, tail[i - 1].y);
+        g.lineTo(tail[i].x, tail[i].y);
+        g.stroke();
+      }
+    }
+    if (tail.length) {
+      const head = tail[tail.length - 1];
+      const k = 1 - (now - head.t) / TAIL_MS;
+      const glow = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, 9);
+      glow.addColorStop(0, `rgba(255,255,255,${(k * 0.9).toFixed(3)})`);
+      glow.addColorStop(1, "rgba(98,227,255,0)");
+      g.fillStyle = glow;
+      g.beginPath();
+      g.arc(head.x, head.y, 9, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const p of sparks) {
+      p.life -= 1 / 50;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.02;
+      p.spin += 0.08;
+      g.globalAlpha = Math.max(0, p.life);
+      g.fillStyle = p.color;
+      star(p.x, p.y, p.r * (0.6 + p.life * 0.4), p.spin);
+    }
+    g.globalAlpha = 1;
+    for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
+    if (tail.length || sparks.length) requestAnimationFrame(draw);
+    else running = false;
+  }
+
+  addEventListener("pointermove", (e) => {
+    if (!settings.trail || reduceMotion || e.pointerType !== "mouse") return;
+    const prev = tail[tail.length - 1];
+    tail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    const speed = prev ? Math.hypot(e.clientX - prev.x, e.clientY - prev.y) : 0;
+    if (Math.random() < Math.min(0.55, speed / 45)) {
+      sparks.push({
+        x: e.clientX + (Math.random() - 0.5) * 8,
+        y: e.clientY + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: Math.random() * 0.4,
+        r: 2.5 + Math.random() * 3.5,
+        spin: Math.random() * Math.PI,
+        color: COLORS[Math.floor(Math.random() * COLORS.length)],
+        life: 1,
+      });
+    }
+    if (!running) (running = true), requestAnimationFrame(draw);
+  });
+})();
 
 /* ---------- boot ---------- */
 addEventListener("DOMContentLoaded", () => {
