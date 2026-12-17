@@ -777,3 +777,14 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 @media (prefers-reduced-motion: reduce) {
   .dd-twist, .dd-loaf, .dd-spark, .dd-crumb, .dd.is-singing .dd-well, .dd-bread svg { animation: none !important; }
 }
+
+/* ---------- double lariat: click her to spin ---------- */
+.dl { display: grid; justify-items: center; gap: 10px; padding-top: 4px; }
+.dl-stage { display: block; padding: 0; border: 3px solid var(--line); border-radius: 12px; overflow: hidden; background: #fff; cursor: pointer; box-shadow: 0 0 0 3px #ffd0e0, 0 0 0 5px var(--line); }
+.dl-stage:active { transform: translateY(1px); }
+.dl-girl { display: block; width: 200px; height: 300px; background: url(assets/lariat/spin.webp) 0 0 / 2200px 300px no-repeat; }
+.dl-girl.is-spinning { animation: dl-spin .44s steps(11) var(--turns, 1); }
+@keyframes dl-spin { to { background-position: -2200px 0; } }
+.dl-hint { margin: 0; }
+.dl-vol { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px; width: 200px; color: var(--comet); }
+.dl-vol input { width: 100%; accent-color: #e86a9a; }

@@ -43,6 +43,7 @@
     <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9.2h3.8L12 5.4v13.2l-4.7-3.8H3.5a1 1 0 0 1-1-1V10.2a1 1 0 0 1 1-1z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M4.2 17 3 8.2l5.2 3.9L12 5.6l3.8 6.5L21 8.2 19.8 17zM12.00 10.30L12.59 11.79L14.19 11.89L12.95 12.91L13.35 14.46L12.00 13.60L10.65 14.46L11.05 12.91L9.81 11.89L11.41 11.79z"/><rect x="4" y="18" width="16" height="3" rx="1.2" fill="currentColor"/><circle cx="3" cy="7" r="1.7" fill="currentColor"/><circle cx="12" cy="4.3" r="1.7" fill="currentColor"/><circle cx="21" cy="7" r="1.7" fill="currentColor"/></symbol>
     <symbol id="i-note" viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M6.5 2.5h11a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-15a2 2 0 0 1 2-2zM8.5 7v1.8h8V7zm0 4v1.8h8V11zm0 4v1.8h5V15z"/><rect x="2.5" y="5" width="4" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="11" width="4" height="2" rx="1" fill="currentColor"/><rect x="2.5" y="17" width="4" height="2" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-lariat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4.5 9.5A8 4 0 0 1 19.5 9.5"/><path d="M19.5 14.5A8 4 0 0 1 4.5 14.5"/></g><path fill="currentColor" d="M20.8 6.6l-.4 4.6-4.2-2zM3.2 17.4l.4-4.6 4.2 2z"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/></symbol>
     <symbol id="i-blocks" viewBox="0 0 24 24"><g fill="currentColor"><rect x="2.5" y="12" width="6.2" height="6.2" rx="1.4"/><rect x="8.9" y="12" width="6.2" height="6.2" rx="1.4"/><rect x="15.3" y="12" width="6.2" height="6.2" rx="1.4"/><rect x="8.9" y="5.6" width="6.2" height="6.2" rx="1.4"/></g><path fill="currentColor" d="M19.5 2.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z"/></symbol>
     <symbol id="dd-bread" viewBox="0 0 120 40"><g transform="rotate(-8 60 20)"><rect x="6" y="9" width="108" height="24" rx="12" fill="#c9802f"/><rect x="9" y="10" width="102" height="15" rx="8" fill="#e8a65a"/><g stroke="#f7d29a" stroke-width="3.2" stroke-linecap="round"><path d="M24 14l8 8M42 13l8 8M60 13l8 8M78 13l8 8M96 14l7 7"/></g><rect x="6" y="9" width="108" height="24" rx="12" fill="none" stroke="#7a4518" stroke-width="2"/></g></symbol>
     <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4.5 18 9.5 8.5 15 13.5 20 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="M4.5 14.6l.9 2.5 2.5.9-2.5.9-.9 2.5-.9-2.5-2.5-.9 2.5-.9z" fill="currentColor"/><circle cx="9.5" cy="8.5" r="2.3" fill="currentColor"/><circle cx="15" cy="13.5" r="2.3" fill="currentColor"/><path d="M20 1l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z" fill="currentColor"/></symbol>
@@ -342,6 +343,16 @@
     </section>
   </template>
 
+  <template data-win="lariat" data-title="double lariat" data-icon="i-lariat" data-color="#ffd0e0" data-place="desk" data-size="300x470" data-resize="fixed">
+    <div class="dl">
+      <button type="button" class="dl-stage" aria-label="Spin her">
+        <span class="dl-girl"></span>
+      </button>
+      <p class="meta dim dl-hint">click her to spin · spins: <b data-dl="count">0</b></p>
+      <label class="dl-vol meta"><span>♪ volume</span><input type="range" data-dl="volume" min="0" max="0.6" step="0.01" value="0.15" aria-label="song volume"></label>
+    </div>
+  </template>
+
   <template data-win="game" data-title="drill drop" data-icon="i-blocks" data-color="#ffc2cf" data-place="desk" data-size="700x640">
     <div class="dd" tabindex="0" aria-label="drill drop, a falling-block game">
       <aside class="dd-side">
@@ -428,6 +439,7 @@
   <script src="app.js"></script>
   <script src="desk.js"></script>
   <script src="game.js"></script>
+  <script src="lariat.js"></script>
   <script src="bgm.js"></script>
   <script src="music.js"></script>
   <script type="module" src="write.js"></script>
