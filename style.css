@@ -355,14 +355,79 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 @media (prefers-reduced-motion: reduce) { .constellation-name { animation-name: constellation-hold; } }
 .comet-cursor { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
 
-/* ---------- small screens: windows become stacked sheets of paper ---------- */
+/* ---------- phones: a home screen of app tiles, a tab bar below, apps open full screen ---------- */
+.home { display: contents; }
 @media (max-width: 720px) {
+  /* the desktop's dock, moved under the thumb: same chunky buttons, icons only */
+  .dock {
+    top: auto; bottom: 0; height: calc(64px + env(safe-area-inset-bottom)); gap: 6px; justify-content: space-between;
+    padding: 0 max(10px, env(safe-area-inset-left)) env(safe-area-inset-bottom);
+    border-bottom: 0; border-top: 2px solid var(--line); box-shadow: 0 -3px 0 rgba(6, 10, 34, .35);
+  }
   .dock-brand { display: none; }
-  .dock-tab { padding: 0 10px 0 6px; font-size: 13px; }
-  .desk-icons { flex-direction: row; flex-wrap: wrap; gap: 4px 2px; right: 0; left: 0; top: auto; bottom: 10px; justify-content: center; }
-  .desk-icon { width: 30%; max-width: 110px; }
-  .desk-icon svg { width: 34px; height: 34px; }
-  .win { inset: 10px 8px 110px !important; width: auto !important; height: auto !important; }
+  .dock-tabs { display: contents; }
+  .dock-home, .dock-tab { flex: 0 1 44px; min-width: 0; height: 40px; padding: 0; justify-content: center; font-size: 0; gap: 0; }
+  .dock-tab.is-open::after { content: none; }
+  .dock-home[data-bgm="toggle"] { margin-left: auto; }
+
+  .desktop { inset: 0 0 calc(64px + env(safe-area-inset-bottom)) 0; }
+  /* the home scrolls, but its gaps let taps through to the stars behind */
+  .home {
+    position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: none;
+    display: flex; flex-direction: column; gap: 18px;
+    padding: calc(14px + env(safe-area-inset-top)) 14px 24px;
+    transition: opacity .3s, transform .3s;
+  }
+  .home > * { pointer-events: auto; flex: none; }
+  .home-hero, .home-status {
+    border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper);
+    box-shadow: 0 4px 0 var(--line);
+  }
+  .home-hero .welcome-art { min-height: 0; height: 170px; border: 0; border-bottom: 2px solid var(--line); border-radius: 0; }
+  .home-hero .welcome-text { padding: 14px 16px 4px; }
+  .home-hero h1 { font-size: 30px; }
+  .home-status .status-card { margin: 0; border: 0; border-radius: 0; }
+
+  /* app tiles are dock tabs turned square: flat colour, navy outline, a ledge to press into */
+  .home .desk-icons { position: static; display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 4px; pointer-events: none; }
+  .home .desk-icon { width: auto; padding: 0; gap: 8px; background: none; outline: 0; pointer-events: auto; }
+  .home .desk-icon svg {
+    box-sizing: content-box; width: 28px; height: 28px; padding: 13px;
+    color: var(--comet); filter: none; background: var(--tab);
+    border: 2px solid var(--line); border-radius: 12px; box-shadow: 0 3px 0 var(--line);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .home .desk-icon:hover svg { transform: none; }
+  .home .desk-icon:active svg { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+  .home .desk-icon span { font-size: 11px; white-space: nowrap; }
+
+  .stargaze-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px;
+    background: #fff; border: 2px solid var(--line); border-radius: 10px; box-shadow: 0 3px 0 var(--line);
+    font-weight: 800; font-size: 14px; color: var(--line); transition: transform .12s, box-shadow .12s;
+  }
+  .stargaze-btn svg { width: 20px; height: 20px; color: var(--comet); }
+  .stargaze-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+
+  /* stargazing: the home steps aside and the whole sky is yours */
+  .is-stargazing .home { opacity: 0; transform: translateY(30px); visibility: hidden; transition: opacity .3s, transform .3s, visibility 0s .3s; }
+  .is-stargazing .home * { pointer-events: none !important; }
+  .sky-bar {
+    position: absolute; z-index: 5; top: calc(12px + env(safe-area-inset-top)); left: 50%; translate: -50% 0;
+    display: none; align-items: center; gap: 10px; padding: 5px 5px 5px 14px; white-space: nowrap;
+    background: #fff; border: 2px solid var(--line); border-radius: 12px; box-shadow: 0 3px 0 var(--line);
+    font-size: 12px; font-weight: 700; color: var(--line);
+  }
+  .is-stargazing .sky-bar { display: flex; animation: pop .22s cubic-bezier(.2, 1.4, .4, 1); }
+  .sky-bar button {
+    height: 30px; padding: 0 12px; background: var(--sky); border: 2px solid var(--line); border-radius: 8px;
+    box-shadow: 0 2px 0 var(--line); font-weight: 800; font-size: 13px; color: var(--line);
+  }
+
+  .win { inset: calc(8px + env(safe-area-inset-top)) 6px 8px !important; width: auto !important; height: auto !important; }
+  .win-tab { cursor: default; }
+  .win-tab .grip { display: none; }
+  .win-btn { width: 30px; height: 26px; font-size: 14px; }
   .win-btn.max, .win-grip { display: none; }
 }
 

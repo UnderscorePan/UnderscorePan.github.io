@@ -29,7 +29,7 @@ for (const [id, win] of registry) {
       `<button class="dock-tab" data-open="${id}" style="--tab:${win.color}"><svg><use href="#${win.icon}"/></svg>${win.title}</button>`);
   } else if (win.place === "desk") {
     $("#desk-icons").insertAdjacentHTML("beforeend",
-      `<button class="desk-icon" data-open="${id}"><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
+      `<button class="desk-icon" data-open="${id}" style="--tab:${win.color}"><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
   }
 }
 
@@ -63,6 +63,11 @@ function placeFor(id, win) {
 function openWin(id) {
   const win = registry.get(id);
   if (!win) return;
+  if (id === "welcome" && isNarrow()) return goHome();
+  if (isNarrow() && !openWindows.has(id)) {
+    stargaze(false);
+    for (const other of [...openWindows.keys()]) closeWin(other);
+  }
   if (openWindows.has(id)) return focusWin(id);
   sfx.play("open");
 
@@ -372,6 +377,7 @@ const sky = (() => {
   let nextMeteor = rand(2500, 5000);
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const pointer = { x: -1e4, y: -1e4, presence: 0, target: 0 };
+  let revealed = false; // stargazing: show every figure faintly
 
   function layer(w, h, scale = dpr) {
     const c = document.createElement("canvas");
@@ -703,7 +709,7 @@ const sky = (() => {
     ctx.lineCap = "round";
     for (const f of figures) {
       f.flash = Math.max(0, f.flash - dt / 2600);
-      const want = Math.max(pointer.presence > 0.02 && reach(f) < HOVER ? pointer.presence : 0, Math.min(1, f.flash * 2));
+      const want = Math.max(pointer.presence > 0.02 && reach(f) < HOVER ? pointer.presence : 0, Math.min(1, f.flash * 2), revealed ? 0.4 : 0);
       f.glow = reduceMotion ? want : f.glow + (want - f.glow) * 0.08;
       if (f.glow < 0.02) continue;
       ctx.strokeStyle = f.asterism ? `rgba(255,216,107,${0.45 * f.glow})` : `rgba(170,220,255,${0.5 * f.glow})`;
@@ -850,7 +856,13 @@ const sky = (() => {
     return f?.shape.name;
   }
 
-  return { launch, touch };
+  // While stargazing every figure shows faintly, so a touch screen, which has no hover, can see what to tap.
+  function reveal(on) {
+    revealed = on;
+    if (reduceMotion) frame(0, 0);
+  }
+
+  return { launch, touch, reveal };
 })();
 
 /* ---------- comet cursor: a tapered tail of light, shedding a few stars when you move fast ---------- */
@@ -952,8 +964,50 @@ const sky = (() => {
   });
 })();
 
+/* ---------- phone: the welcome window is the home screen, and apps open full screen over it ---------- */
+function stargaze(on) {
+  document.body.classList.toggle("is-stargazing", on);
+  sky.reveal(on);
+}
+function goHome() {
+  stargaze(false);
+  for (const id of [...openWindows.keys()]) closeWin(id);
+  $("#home").scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+}
+function syncHome() {
+  const hero = $(".home-hero");
+  if (isNarrow() && !hero) {
+    closeWin("welcome");
+    const welcome = registry.get("welcome").template.content.cloneNode(true);
+    $(".hint", welcome).remove();
+    const card = document.createElement("section");
+    card.className = "home-hero";
+    card.append($(".welcome-art", welcome), $(".welcome-text", welcome));
+    const status = document.createElement("section");
+    status.className = "home-status";
+    status.append($(".status-card", card));
+    const gaze = document.createElement("button");
+    gaze.className = "stargaze-btn";
+    gaze.type = "button";
+    gaze.innerHTML = `<svg><use href="#i-wish"/></svg>look at the stars`;
+    gaze.addEventListener("click", () => stargaze(true));
+    const bar = document.createElement("div");
+    bar.className = "sky-bar";
+    bar.innerHTML = `<span>tap a star pattern to name it</span><button type="button">back</button>`;
+    $("button", bar).addEventListener("click", () => stargaze(false));
+    $("#home").prepend(card);
+    $("#home").append(gaze, status);
+    desktop.append(bar);
+  } else if (!isNarrow() && hero) {
+    stargaze(false);
+    for (const el of [hero, $(".home-status"), $(".stargaze-btn"), $(".sky-bar")]) el.remove();
+  }
+}
+addEventListener("resize", syncHome);
+
 /* ---------- boot ---------- */
 addEventListener("DOMContentLoaded", () => {
+  syncHome();
   const initial = location.hash.slice(1);
   openWin("welcome");
   if (registry.has(initial) && initial !== "welcome") openWin(initial);
