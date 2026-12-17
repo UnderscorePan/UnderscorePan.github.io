@@ -347,6 +347,11 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 .settings { display: grid; gap: 12px; font-weight: 700; }
 .settings input { accent-color: var(--comet); width: 18px; height: 18px; vertical-align: -3px; margin-right: 8px; }
 
+.constellation-name { position: fixed; z-index: 5; transform: translate(-50%, -100%); pointer-events: none; text-align: center; font: 700 11px/1.2 var(--round); letter-spacing: .08em; color: #dff1ff; text-shadow: 0 0 8px rgba(124, 194, 255, .9); animation: constellation-name 2.6s ease-out forwards; }
+.constellation-name small { display: block; font-size: 9px; font-weight: 500; letter-spacing: .04em; color: #9fc4f0; }
+@keyframes constellation-name { 0% { opacity: 0; translate: 0 4px; } 15%, 70% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -4px; } }
+@keyframes constellation-hold { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .constellation-name { animation-name: constellation-hold; } }
 .comet-cursor { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 9999; }
 
 /* ---------- small screens: windows become stacked sheets of paper ---------- */

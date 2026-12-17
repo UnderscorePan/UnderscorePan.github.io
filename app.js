@@ -309,8 +309,55 @@ const sky = (() => {
     return 0;
   };
 
+  /* Real constellations: J2000 right ascension (hours), declination (degrees) and magnitude per star,
+     plus the stick-figure lines between them. Drawn at one shared scale, so their sizes compare like the real sky. */
+  const CONSTELLATIONS = [
+    { name: "Orion", gloss: "the hunter",
+      stars: [[5.919, 7.41, 0.5], [5.419, 6.35, 1.6], [5.679, -1.94, 1.8], [5.604, -1.2, 1.7], [5.533, -0.3, 2.2], [5.796, -9.67, 2.1], [5.242, -8.2, 0.1], [5.585, 9.93, 3.4]],
+      lines: [[7, 0], [7, 1], [0, 1], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
+    { name: "Ursa Major", gloss: "the great bear",
+      stars: [[11.062, 61.75, 1.8], [11.031, 56.38, 2.4], [11.897, 53.69, 2.4], [12.257, 57.03, 3.3], [12.9, 55.96, 1.8], [13.399, 54.93, 2.2], [13.792, 49.31, 1.9]],
+      lines: [[0, 1], [1, 2], [2, 3], [3, 0], [3, 4], [4, 5], [5, 6]] },
+    { name: "Cassiopeia", gloss: "the queen",
+      stars: [[0.153, 59.15, 2.3], [0.675, 56.54, 2.2], [0.945, 60.72, 2.5], [1.43, 60.24, 2.7], [1.907, 63.67, 3.4]],
+      lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
+    { name: "Cygnus", gloss: "the swan",
+      stars: [[20.69, 45.28, 1.3], [20.37, 40.26, 2.2], [20.77, 33.97, 2.5], [19.75, 45.13, 2.9], [19.512, 27.96, 3.1]],
+      lines: [[0, 1], [1, 4], [2, 1], [1, 3]] },
+    { name: "Lyra", gloss: "the lyre",
+      stars: [[18.616, 38.78, 0.0], [18.739, 39.67, 4.7], [18.746, 37.61, 4.3], [18.908, 36.9, 4.3], [18.982, 32.69, 3.3], [18.835, 33.36, 3.5]],
+      lines: [[0, 1], [0, 2], [1, 2], [2, 5], [5, 4], [4, 3], [3, 2]] },
+    { name: "Scorpius", gloss: "the scorpion",
+      stars: [[16.091, -19.81, 2.6], [16.006, -22.62, 2.3], [15.981, -26.11, 2.9], [16.353, -25.59, 2.9], [16.49, -26.43, 1.0], [16.598, -28.22, 2.8], [16.836, -34.29, 2.3], [16.864, -38.05, 3.0],
+        [16.91, -42.36, 3.6], [17.203, -43.24, 3.3], [17.622, -43.0, 1.9], [17.793, -40.13, 3.0], [17.708, -39.03, 2.4], [17.56, -37.1, 1.6], [17.513, -37.3, 2.7]],
+      lines: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 10], [10, 11], [11, 12], [12, 13], [13, 14]] },
+    { name: "Leo", gloss: "the lion",
+      stars: [[10.14, 11.97, 1.4], [10.122, 16.76, 3.5], [10.333, 19.84, 2.0], [10.278, 23.42, 3.4], [9.879, 26.01, 3.9], [9.764, 23.77, 3.0], [11.235, 20.52, 2.6], [11.237, 15.43, 3.3], [11.818, 14.57, 2.1]],
+      lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [2, 6], [6, 8], [8, 7], [7, 0]] },
+    { name: "Crux", gloss: "the southern cross",
+      stars: [[12.443, -63.1, 0.8], [12.795, -59.69, 1.3], [12.519, -57.11, 1.6], [12.252, -58.75, 2.8]],
+      lines: [[0, 2], [1, 3]] },
+    { name: "Taurus", gloss: "the bull",
+      stars: [[4.599, 16.51, 0.9], [5.438, 28.61, 1.7], [5.627, 21.14, 3.0], [4.478, 15.87, 3.4], [4.33, 15.63, 3.6], [4.382, 17.54, 3.8], [4.477, 19.18, 3.5], [4.011, 12.49, 3.4]],
+      lines: [[7, 4], [4, 5], [5, 6], [6, 1], [4, 3], [3, 0], [0, 2]] },
+    { name: "Gemini", gloss: "the twins",
+      stars: [[7.577, 31.89, 1.6], [7.755, 28.03, 1.1], [6.629, 16.4, 1.9], [6.732, 25.13, 3.0], [7.335, 21.98, 3.5], [6.383, 22.51, 2.9]],
+      lines: [[0, 1], [0, 3], [3, 5], [1, 4], [4, 2]] },
+    { name: "Corona Borealis", gloss: "the northern crown",
+      stars: [[15.549, 31.36, 4.1], [15.464, 29.11, 3.7], [15.578, 26.71, 2.2], [15.712, 26.3, 3.8], [15.826, 26.07, 4.6], [15.96, 26.88, 4.1]],
+      lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5]] },
+  ];
+  // Flatten each constellation around its own centre, with east to the left as it looks from the ground.
+  const SHAPES = CONSTELLATIONS.map((c) => {
+    const ra0 = c.stars.reduce((s, [r]) => s + r, 0) / c.stars.length;
+    const dec0 = c.stars.reduce((s, [, d]) => s + d, 0) / c.stars.length;
+    const pts = c.stars.map(([r, d, mag]) => ({ dx: -(r - ra0) * 15 * Math.cos((dec0 * Math.PI) / 180), dy: -(d - dec0), mag }));
+    const xs = pts.map((p) => p.dx), ys = pts.map((p) => p.dy);
+    return { ...c, pts, w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) };
+  });
+
   let W = 0, H = 0, dpr = 1;
-  let backdrop, skyline, stars = [], bright = [], beacons = [];
+  let backdrop, skyline, stars = [], figures = [], beacons = [];
   const meteors = [];
   let nextMeteor = rand(2500, 5000);
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
@@ -532,6 +579,28 @@ const sky = (() => {
     });
   }
 
+  // Scatter a shuffled subset of the real constellations over open sky, none overlapping, all above the skyline.
+  function placeFigures() {
+    const scale = Math.max(5, Math.min(9, Math.min(W, H) / 95)); // pixels per degree of sky
+    const placed = [];
+    for (const shape of [...SHAPES].sort(() => Math.random() - 0.5)) {
+      const w = shape.w * scale, h = shape.h * scale;
+      for (let tries = 0; tries < 40; tries++) {
+        const cx = rand(w / 2 + 20, W - w / 2 - 20), cy = rand(h / 2 + 50, H * 0.72 - h / 2);
+        const box = { x0: cx - w / 2 - 30, x1: cx + w / 2 + 30, y0: cy - h / 2 - 30, y1: cy + h / 2 + 30 };
+        if (box.x0 < 0 || box.x1 > W || cy - h / 2 < 40) continue;
+        if (placed.some((p) => box.x0 < p.box.x1 && box.x1 > p.box.x0 && box.y0 < p.box.y1 && box.y1 > p.box.y0)) continue;
+        const members = shape.pts.map((p) => {
+          const b = Math.max(0.5, Math.min(1, 0.95 - p.mag * 0.1));
+          return { x: cx + p.dx * scale, y: cy + p.dy * scale, b, temp: pickTemp(), depth: 0.25 + b * 0.75, low: 0, phase: Math.random() * 6.28, r1: rand(0.0014, 0.0032), r2: rand(0.0041, 0.0077) };
+        });
+        placed.push({ shape, box, members, glow: 0, flash: 0 });
+        break;
+      }
+    }
+    return placed;
+  }
+
   function resize() {
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = innerWidth;
@@ -543,7 +612,8 @@ const sky = (() => {
     backdrop = paintBackdrop();
     skyline = paintSkyline();
     stars = makeStars();
-    bright = stars.filter((s) => s.b > 0.45);
+    figures = placeFigures();
+    stars.push(...figures.flatMap((f) => f.members));
   }
 
   function launch(force = false) {
@@ -598,46 +668,47 @@ const sky = (() => {
 
   const screen = (s) => [s.x + look.x * PARALLAX * s.depth, s.y + look.y * PARALLAX * s.depth];
 
-  // Bright stars near the cursor join up, like tracing a constellation; each links to its nearest neighbour.
-  function drawConstellation() {
+  // The real constellation under the cursor traces itself in; a click names it for a moment.
+  const HOVER = 70;
+  const reach = (f) => Math.min(...f.members.map((s) => { const [x, y] = screen(s); return Math.hypot(x - pointer.x, y - pointer.y); }));
+  function drawConstellation(dt) {
     pointer.presence += (pointer.target - pointer.presence) * 0.06;
-    if (pointer.presence < 0.02) return;
-    const near = [];
-    for (const s of bright) {
-      const [x, y] = screen(s);
-      const d = Math.hypot(x - pointer.x, y - pointer.y);
-      if (d < LINK_RADIUS) near.push({ x, y, f: 1 - (d / LINK_RADIUS) ** 2 });
-    }
-    if (near.length < 2) return;
-    near.sort((a, b) => b.f - a.f).length = Math.min(near.length, 7);
     ctx.lineWidth = 1;
     ctx.lineCap = "round";
-    const seen = new Set();
-    for (let i = 0; i < near.length; i++) {
-      let best = -1, bd = Infinity;
-      for (let j = 0; j < near.length; j++) {
-        if (i === j) continue;
-        const d = Math.hypot(near[i].x - near[j].x, near[i].y - near[j].y);
-        if (d < bd) { bd = d; best = j; }
+    for (const f of figures) {
+      f.flash = Math.max(0, f.flash - dt / 2600);
+      const want = Math.max(pointer.presence > 0.02 && reach(f) < HOVER ? pointer.presence : 0, Math.min(1, f.flash * 2));
+      f.glow = reduceMotion ? want : f.glow + (want - f.glow) * 0.08;
+      if (f.glow < 0.02) continue;
+      ctx.strokeStyle = `rgba(170,220,255,${0.5 * f.glow})`;
+      for (const [i, j] of f.shape.lines) {
+        const [ax, ay] = screen(f.members[i]), [bx, by] = screen(f.members[j]);
+        const ang = Math.atan2(by - ay, bx - ax), gap = 5;
+        ctx.beginPath();
+        ctx.moveTo(ax + Math.cos(ang) * gap, ay + Math.sin(ang) * gap);
+        ctx.lineTo(bx - Math.cos(ang) * gap, by - Math.sin(ang) * gap);
+        ctx.stroke();
       }
-      const key = Math.min(i, best) + ":" + Math.max(i, best);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      const a = near[i], b = near[best];
-      const alpha = 0.42 * Math.min(a.f, b.f) * pointer.presence;
-      const ang = Math.atan2(b.y - a.y, b.x - a.x);
-      const gap = 5;
-      ctx.strokeStyle = `rgba(170,220,255,${alpha})`;
-      ctx.beginPath();
-      ctx.moveTo(a.x + Math.cos(ang) * gap, a.y + Math.sin(ang) * gap);
-      ctx.lineTo(b.x - Math.cos(ang) * gap, b.y - Math.sin(ang) * gap);
-      ctx.stroke();
+      ctx.globalAlpha = 0.5 * f.glow;
+      for (const s of f.members) { const [x, y] = screen(s); ctx.drawImage(sprites[1], x - 9, y - 9, 18, 18); }
+      ctx.globalAlpha = 1;
     }
-    for (const p of near) {
-      ctx.globalAlpha = 0.5 * p.f * pointer.presence;
-      ctx.drawImage(sprites[1], p.x - 9, p.y - 9, 18, 18);
-    }
-    ctx.globalAlpha = 1;
+  }
+
+  function nameAt(x, y) {
+    let best = null, bd = HOVER;
+    for (const f of figures) { const d = reach(f); if (d < bd) { bd = d; best = f; } }
+    if (!best) return;
+    best.flash = 1;
+    const pts = best.members.map(screen);
+    const label = document.createElement("span");
+    label.className = "constellation-name";
+    label.innerHTML = `${best.shape.name}<small>${best.shape.gloss}</small>`;
+    label.style.left = pts.reduce((s, p) => s + p[0], 0) / pts.length + "px";
+    label.style.top = Math.min(...pts.map((p) => p[1])) - 14 + "px";
+    label.addEventListener("animationend", () => label.remove(), { once: true });
+    document.querySelectorAll(".constellation-name").forEach((n) => n.remove());
+    document.body.append(label);
   }
 
   function frame(t, dt) {
@@ -670,7 +741,7 @@ const sky = (() => {
       }
     }
     ctx.globalAlpha = 1;
-    if (!reduceMotion) drawConstellation();
+    drawConstellation(dt);
     ctx.globalCompositeOperation = "source-over";
 
     nextMeteor -= dt;
@@ -721,6 +792,16 @@ const sky = (() => {
     look.ty = (e.clientY / H - 0.5) * -2;
   });
   document.addEventListener("pointerleave", () => (pointer.target = 0));
+  // A click on open sky (not the end of a drag-select) names the constellation it landed on.
+  let downAt = null;
+  desktop.addEventListener("pointerdown", (e) => (downAt = e.target === desktop ? [e.clientX, e.clientY] : null));
+  desktop.addEventListener("click", (e) => {
+    if (e.target !== desktop || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    nameAt(e.clientX, e.clientY);
+    if (reduceMotion) { frame(0, 0); setTimeout(() => frame(0, 2600), 2600); }
+  });
   if (reduceMotion) frame(0, 0);
   else requestAnimationFrame(loop);
   return { launch };
