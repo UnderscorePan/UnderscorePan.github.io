@@ -732,8 +732,12 @@ const sky = (() => {
     const label = document.createElement("span");
     label.className = "constellation-name";
     label.innerHTML = `${best.shape.name}<small>${best.shape.gloss}</small>`;
-    label.style.left = pts.reduce((s, p) => s + p[0], 0) / pts.length + "px";
-    label.style.top = Math.min(...pts.map((p) => p[1])) - 14 + "px";
+    // Sit above the figure, unless that would tuck the name under the dock; then hang it below instead.
+    const top = Math.min(...pts.map((p) => p[1])), bottom = Math.max(...pts.map((p) => p[1]));
+    const below = top - 14 - 32 < $(".dock").getBoundingClientRect().bottom + 6;
+    label.classList.toggle("is-below", below);
+    label.style.left = Math.max(70, Math.min(W - 70, pts.reduce((s, p) => s + p[0], 0) / pts.length)) + "px";
+    label.style.top = (below ? bottom + 14 : top - 14) + "px";
     label.addEventListener("animationend", () => label.remove(), { once: true });
     document.querySelectorAll(".constellation-name").forEach((n) => n.remove());
     document.body.append(label);
