@@ -6,7 +6,7 @@ const store = {
   get: (k, d) => JSON.parse(localStorage.getItem("comet." + k) ?? JSON.stringify(d)),
   set: (k, v) => localStorage.setItem("comet." + k, JSON.stringify(v)),
 };
-const settings = store.get("settings", { comets: true, trail: true, twinkle: true });
+const settings = { comets: true, trail: true, twinkle: true, sfx: true, sfxVolume: 0.6, ...store.get("settings", {}) };
 const stats = store.get("stats", { visits: 0, comets: 0, wishes: 0 });
 stats.visits++;
 
@@ -64,6 +64,7 @@ function openWin(id) {
   const win = registry.get(id);
   if (!win) return;
   if (openWindows.has(id)) return focusWin(id);
+  sfx.play("open");
 
   const el = document.createElement("section");
   el.className = "win";
@@ -114,6 +115,7 @@ function closeWin(id) {
   if (!el) return;
   lastRect.set(id, { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
   openWindows.delete(id);
+  sfx.play("close");
   el.classList.add("is-closing");
   el.addEventListener("animationend", () => el.remove(), { once: true });
   if (reduceMotion) el.remove();
@@ -257,10 +259,12 @@ const onOpen = {
   },
   settings(el) {
     const form = $("#settings", el);
-    for (const input of form.elements) input.checked = settings[input.name];
-    form.addEventListener("change", (e) => {
-      settings[e.target.name] = e.target.checked;
+    const field = (input) => (input.type === "range" ? "valueAsNumber" : "checked");
+    for (const input of form.elements) input[field(input)] = settings[input.name];
+    form.addEventListener("input", (e) => {
+      settings[e.target.name] = e.target[field(e.target)];
       store.set("settings", settings);
+      if (e.target.type === "range") sfx.play("tick");
     });
   },
 };

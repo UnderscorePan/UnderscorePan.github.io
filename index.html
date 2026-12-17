@@ -348,16 +348,20 @@
     <div data-write></div>
   </template>
 
-  <template data-win="settings" data-resize="fixed" data-title="settings" data-icon="i-gear" data-color="#d6e2f5" data-place="none" data-size="340x270">
+  <template data-win="settings" data-resize="fixed" data-title="settings" data-icon="i-gear" data-color="#d6e2f5" data-place="none" data-size="340x330">
     <form class="settings" id="settings">
       <label><input type="checkbox" name="comets" checked> shooting comets</label>
       <label><input type="checkbox" name="trail" checked> stardust cursor</label>
       <label><input type="checkbox" name="twinkle" checked> twinkling stars</label>
+      <label><input type="checkbox" name="sfx" checked> click sounds</label>
+      <label class="settings-range">volume <input type="range" name="sfxVolume" min="0" max="1" step="0.05" value="0.6" aria-label="click sound volume"></label>
     </form>
   </template>
 
   <audio id="bgm" src="audio/stellar-stellar-daybreak.mp3" loop preload="auto"></audio>
+  <script src="sfx.js"></script>
   <script src="app.js"></script>
+  <script src="desk.js"></script>
   <script src="bgm.js"></script>
   <script src="music.js"></script>
   <script type="module" src="write.js"></script>

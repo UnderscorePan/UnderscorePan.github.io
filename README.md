@@ -55,6 +55,8 @@ The music stats come live from ListenBrainz. ListenBrainz sometimes answers brow
 | `bgm.js` | Background music player |
 | `music.js` | ListenBrainz music stats |
 | `posts/` | Hyperfixation posts, one Markdown file each |
+| `desk.js` | Desk icons you can drag, box-select and right-click; the layout is saved per browser |
+| `sfx.js` | Click sounds, synthesized with the Web Audio API |
 | `write.js` | The private writing desk at `#write` |
 | `scripts/markdown.mjs` | The post format, shared by the build and the writing desk |
 | `scripts/posts.mjs` | Builds the posts into the site on deploy |
