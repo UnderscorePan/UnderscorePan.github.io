@@ -288,6 +288,9 @@
     openMenu(list.length > 1 ? `${list.length} icons` : registry.get(id).title, iconItems(list), at.x, at.y);
   });
 
+  // Icons move by pointer only: never let the browser start its own drag of a label or icon.
+  box.addEventListener("dragstart", (e) => e.preventDefault());
+
   /* ---------- keyboard ---------- */
   addEventListener("keydown", (e) => {
     const t = document.activeElement;
