@@ -723,9 +723,17 @@ const sky = (() => {
     }
   }
 
-  function nameAt(x, y) {
+  // The figure a point lands on: an asterism when inside its outline, unless a constellation's star is closer.
+  function figureAt(x, y) {
+    pointer.x = x;
+    pointer.y = y;
     let best = null, bd = HOVER;
     for (const f of figures) { const d = reach(f); if (d < bd) { bd = d; best = f; } }
+    return best;
+  }
+
+  function nameAt(x, y) {
+    const best = figureAt(x, y);
     if (!best) return;
     best.flash = 1;
     const pts = best.members.map(screen);
@@ -829,14 +837,20 @@ const sky = (() => {
   desktop.addEventListener("pointerdown", (e) => (downAt = e.target === desktop ? [e.clientX, e.clientY] : null));
   desktop.addEventListener("click", (e) => {
     if (e.target !== desktop || !downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 5) return;
-    pointer.x = e.clientX;
-    pointer.y = e.clientY;
     nameAt(e.clientX, e.clientY);
     if (reduceMotion) { frame(0, 0); setTimeout(() => frame(0, 2600), 2600); }
   });
   if (reduceMotion) frame(0, 0);
   else requestAnimationFrame(loop);
-  return { launch };
+  // Light a figure and hand back its name, for the desk's right-click menu.
+  function touch(x, y) {
+    const f = figureAt(x, y);
+    if (f) f.flash = 1;
+    if (f && reduceMotion) { frame(0, 0); setTimeout(() => frame(0, 2600), 2600); }
+    return f?.shape.name;
+  }
+
+  return { launch, touch };
 })();
 
 /* ---------- comet cursor: a tapered tail of light, shedding a few stars when you move fast ---------- */

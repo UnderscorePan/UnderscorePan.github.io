@@ -215,7 +215,7 @@
   let actions = [];
 
   function openMenu(title, items, x, y) {
-    actions = items.filter((it) => it !== "-");
+    actions = items.filter((it) => it !== "-" && !it.note);
     let n = 0;
     menu.innerHTML =
       `<p class="ctx-title meta">${title}</p>` +
@@ -223,6 +223,8 @@
         .map((it) =>
           it === "-"
             ? `<hr class="ctx-sep">`
+            : it.note
+            ? `<p class="ctx-note">${it.note}</p>`
             : `<button type="button" role="menuitem" data-i="${n++}"><span class="ctx-glyph" aria-hidden="true">${it.glyph}</span>${it.label}${it.hint ? `<span class="ctx-hint meta">${it.hint}</span>` : ""}</button>`
         )
         .join("");
@@ -275,12 +277,21 @@
     { glyph: "⬚", label: "select all icons", hint: "Ctrl+A", run: () => select(ids) },
   ];
 
+  // A secret: right-click inside the Summer Triangle for the story behind two of its stars.
+  const TANABATA = [
+    { note: "<b>Vega</b> is Orihime, a princess who wove cloth for the sky. <b>Altair</b> is Hikoboshi, a cowherd." },
+    { note: "They fell in love and forgot their work, so her father set the river of heaven, the Milky Way, between them." },
+    { note: "Once a year, on the 7th night of the 7th month, magpies make a bridge and they meet. Some say the bridge is <b>Deneb</b>." },
+    "-",
+    { glyph: "✎", label: "write a wish", hint: "tanzaku", run: () => openWin("wish") },
+  ];
   addEventListener("contextmenu", (e) => {
     const icon = e.target.closest?.(".desk-icon");
     if (!icon && e.target !== desktop) return;
     e.preventDefault();
     // The keyboard's menu key reports (0, 0): open beside the focused icon instead.
     const at = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : (() => { const r = (icon ?? desktop).getBoundingClientRect(); return { x: r.left + 20, y: r.top + 20 }; })();
+    if (!icon && sky.touch(at.x, at.y) === "Summer Triangle") return select([]), openMenu("七夕 · tanabata", TANABATA, at.x, at.y);
     if (!icon) return select([]), openMenu("desktop", deskItems(), at.x, at.y);
     const id = icon.dataset.open;
     if (!selected.has(id)) select([id]);
