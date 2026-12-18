@@ -188,9 +188,13 @@
 
   <template data-win="wish" data-glow="#ffd86b" data-resize="fixed" data-title="make a wish" data-icon="i-wish" data-color="#ffe7a3" data-place="desk" data-size="360x360">
     <div class="wish">
-      <div class="wish-sky" aria-hidden="true"><span class="wish-streak"></span></div>
-      <p class="wish-lead">a comet passes by.<br>close your eyes and…</p>
-      <button class="wish-btn" id="wish-btn" type="button"><svg><use href="#i-wish"/></svg><span>make a wish</span></button>
+      <div class="wish-sky" aria-hidden="true">
+        <span class="wish-whisper"></span>
+        <div class="wish-comet"><span class="wish-comet-body"></span></div>
+      </div>
+      <p class="wish-lead" id="wish-lead">a comet passes by.<br>close your eyes and…</p>
+      <input class="wish-text" id="wish-text" type="text" maxlength="60" autocomplete="off" placeholder="whisper a wish (it stays here)" aria-label="Your wish, optional. It never leaves this page.">
+      <button class="wish-btn" id="wish-btn" type="button"><svg><use href="#i-wish"/></svg><span>hold to wish</span></button>
       <p class="wish-out" id="wish-out" aria-live="polite"></p>
       <p class="wish-count">wishes made <b id="wish-count">0</b></p>
     </div>

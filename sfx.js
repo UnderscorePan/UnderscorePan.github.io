@@ -14,6 +14,7 @@ const sfx = (() => {
     close: [{ f: 360, click: 5000, decay: 0.025, gain: 0.28 }, { f: 220, click: 3600, decay: 0.06, gain: 0.34, at: 0.045 }],
     menu: [{ f: 280, click: 4800, decay: 0.022, gain: 0.3 }],
     tick: [{ f: 520, click: 6000, decay: 0.015, gain: 0.16 }],
+    chime: [784, 988, 1175, 1568].map((f, i) => ({ f, click: 7000, decay: 0.45, gain: 0.22, at: i * 0.11 })),
   };
 
   function boot() {

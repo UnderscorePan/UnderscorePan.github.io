@@ -188,6 +188,11 @@ addEventListener("keydown", (e) => {
 });
 
 /* ---------- per-window behavior ---------- */
+// Easter eggs: checked in order when a wish is granted; the first that matches replaces the usual message.
+const WISH_EGGS = [
+  { when: ({ quick }) => quick >= 3, says: "three times before it faded. that one's yours. ☄" },
+  { when: ({ made }) => made === 7, says: "seven wishes in. keep shining, diamond in the rough. ☄" },
+];
 const WISHES = [
   "a comet heard you. it's on its way.",
   "your wish was caught in a tail of stardust.",
@@ -244,9 +249,12 @@ const onOpen = {
   },
   wish(el) {
     const box = $(".wish", el);
+    const lead = $("#wish-lead", el);
     const out = $("#wish-out", el);
     const count = $("#wish-count", el);
-    // A little sky of its own: a scatter of stars that twinkle out of step.
+    const btn = $("#wish-btn", el);
+    const text = $("#wish-text", el);
+    const whisper = $(".wish-whisper", el);
     const skyBox = $(".wish-sky", el);
     for (let i = 0; i < 26; i++) {
       const s = document.createElement("i");
@@ -254,18 +262,68 @@ const onOpen = {
       skyBox.append(s);
     }
     count.textContent = stats.wishes;
-    $("#wish-btn", el).addEventListener("click", () => {
-      let next;
-      do next = WISHES[Math.floor(Math.random() * WISHES.length)];
-      while (next === out.textContent && WISHES.length > 1);
+
+    // idle → holding (eyes closed) → granted (the comet passes) → idle. Letting go early opens your eyes.
+    // A typed wish never leaves the page: it drifts up into the sky and is cleared.
+    const HOLD_MS = 1200;
+    const QUICK_MS = 9000; // three wishes inside this window count as "said three times before it faded"
+    let state = "idle", timer, made = 0, peeks = 0, grants = [];
+    const set = (next) => { state = next; box.dataset.state = next; };
+    const hold = () => {
+      if (state !== "idle") return;
+      set("holding");
+      lead.innerHTML = "keep them closed…";
+      out.textContent = "";
+      timer = setTimeout(grant, HOLD_MS);
+    };
+    const peek = () => {
+      if (state !== "holding") return;
+      clearTimeout(timer);
+      set("idle");
+      if (++peeks < 5) return void (lead.innerHTML = "you peeked! the comet's shy.<br>close your eyes and…");
+      peeks = 0;
+      lead.innerHTML = "…the comet stopped.<br>it's staring back at you.";
+      box.classList.add("is-staring");
+      setTimeout(() => box.classList.remove("is-staring"), 3200);
+    };
+    function grant() {
+      made++;
+      peeks = 0;
+      const now = Date.now();
+      grants = [...grants.filter((t) => now - t < QUICK_MS), now];
+      const egg = WISH_EGGS.find((e) => e.when({ made, quick: grants.length }));
+      if (egg) grants = [];
+      box.classList.toggle("is-gold", !!egg);
+      set("granted");
+      let next = egg?.says;
+      while (!next || (!egg && next === out.textContent && WISHES.length > 1)) next = WISHES[Math.floor(Math.random() * WISHES.length)];
       out.textContent = next;
+      whisper.textContent = text.value.trim();
+      text.value = "";
+      lead.innerHTML = "a comet passes by.<br>close your eyes and…";
       stats.wishes++;
-      count.textContent = stats.wishes;
       saveStats();
-      box.classList.remove("is-wishing");
-      void box.offsetWidth;
-      box.classList.add("is-wishing");
+      count.textContent = stats.wishes;
+      if (egg) sfx.play("chime");
       sky.launch(true);
+      setTimeout(() => set("idle"), 1400);
+    }
+    set("idle");
+    btn.addEventListener("pointerdown", (e) => { if (e.button === 0) { btn.setPointerCapture(e.pointerId); hold(); } });
+    btn.addEventListener("pointerup", peek);
+    btn.addEventListener("pointercancel", peek);
+    btn.addEventListener("contextmenu", (e) => e.preventDefault());
+    const isHoldKey = (e) => e.key === " " || e.key === "Enter";
+    btn.addEventListener("keydown", (e) => { if (isHoldKey(e) && !e.repeat) { e.preventDefault(); hold(); } });
+    btn.addEventListener("keyup", (e) => { if (isHoldKey(e)) peek(); });
+    // In the wish box, holding Enter makes the wish; typing "stellar" lights up the whole sky.
+    text.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.repeat) { e.preventDefault(); hold(); } });
+    text.addEventListener("keyup", (e) => { if (e.key === "Enter") peek(); });
+    text.addEventListener("input", () => {
+      if (!/stellar/i.test(text.value) || box.classList.contains("is-stellar")) return;
+      box.classList.add("is-stellar");
+      sfx.play("chime");
+      setTimeout(() => box.classList.remove("is-stellar"), 1800);
     });
   },
   stats(el) {
