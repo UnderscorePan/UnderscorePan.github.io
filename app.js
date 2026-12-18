@@ -242,9 +242,6 @@ const onOpen = {
   notes(el) {
     renderNotes($("[data-notes]", el));
   },
-  welcome(el) {
-    if (reduceMotion) $(".big-comet", el).pauseAnimations();
-  },
   wish(el) {
     const box = $(".wish", el);
     const out = $("#wish-out", el);
