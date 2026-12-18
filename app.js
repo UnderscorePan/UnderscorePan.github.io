@@ -960,7 +960,7 @@ const sky = (() => {
     g.clearRect(0, 0, innerWidth, innerHeight);
     g.lineCap = "round";
     // Two passes: a wide blue glow, then a thin white core, both tapering toward the oldest point.
-    for (const [color, width, alpha] of [["124,194,255", 7, 0.45], ["255,255,255", 2.4, 0.85]]) {
+    for (const [color, width, alpha] of [["124,194,255", 5, 0.2], ["255,255,255", 1.8, 0.45]]) {
       for (let i = 1; i < tail.length; i++) {
         const k = 1 - (now - tail[i].t) / TAIL_MS;
         g.strokeStyle = `rgba(${color},${(k * alpha).toFixed(3)})`;
@@ -974,12 +974,12 @@ const sky = (() => {
     if (tail.length) {
       const head = tail[tail.length - 1];
       const k = 1 - (now - head.t) / TAIL_MS;
-      const glow = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, 9);
-      glow.addColorStop(0, `rgba(255,255,255,${(k * 0.9).toFixed(3)})`);
+      const glow = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, 7);
+      glow.addColorStop(0, `rgba(255,255,255,${(k * 0.45).toFixed(3)})`);
       glow.addColorStop(1, "rgba(98,227,255,0)");
       g.fillStyle = glow;
       g.beginPath();
-      g.arc(head.x, head.y, 9, 0, Math.PI * 2);
+      g.arc(head.x, head.y, 7, 0, Math.PI * 2);
       g.fill();
     }
     for (const p of sparks) {
@@ -988,7 +988,7 @@ const sky = (() => {
       p.y += p.vy;
       p.vy += 0.02;
       p.spin += 0.08;
-      g.globalAlpha = Math.max(0, p.life);
+      g.globalAlpha = Math.max(0, p.life) * 0.55;
       g.fillStyle = p.color;
       star(p.x, p.y, p.r * (0.6 + p.life * 0.4), p.spin);
     }
@@ -1003,13 +1003,13 @@ const sky = (() => {
     const prev = tail[tail.length - 1];
     tail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     const speed = prev ? Math.hypot(e.clientX - prev.x, e.clientY - prev.y) : 0;
-    if (Math.random() < Math.min(0.55, speed / 45)) {
+    if (Math.random() < Math.min(0.3, speed / 70)) {
       sparks.push({
         x: e.clientX + (Math.random() - 0.5) * 8,
         y: e.clientY + (Math.random() - 0.5) * 8,
         vx: (Math.random() - 0.5) * 0.8,
         vy: Math.random() * 0.4,
-        r: 2.5 + Math.random() * 3.5,
+        r: 2 + Math.random() * 2.5,
         spin: Math.random() * Math.PI,
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
         life: 1,
