@@ -551,6 +551,12 @@ button.inline { background: none; border: 0; padding: 0; color: var(--comet); te
 .podium-item { position: relative; display: block; border: 2px solid var(--line); border-radius: 8px; transition: transform .15s; }
 .podium-item:hover { transform: translateY(-3px); }
 .podium-item .cover { border-radius: 6px; }
+/* genres: chunky chips like the dock keys, the top one filled with comet blue */
+.genres { display: flex; flex-wrap: wrap; gap: 8px; }
+.genre { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 11px; border: 2px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 3px 0 var(--line); font: 800 13px var(--round); color: var(--line); }
+.genre em { font: 700 11px var(--round); font-style: normal; font-variant-numeric: tabular-nums; color: var(--comet); }
+.genre.is-top { background: var(--comet); color: #fff; }
+.genre.is-top em { color: #d6e6ff; }
 .artist-bars { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; }
 .artist-bars li { display: grid; grid-template-columns: minmax(0, 10em) 1fr auto; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; }
 .artist-bars a { color: var(--line); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

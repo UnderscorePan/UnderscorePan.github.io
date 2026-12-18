@@ -13,6 +13,7 @@ const PATHS = [
   "/user/{user}/listens?count=300",
   "/user/{user}/listen-count",
   "/user/{user}/playing-now",
+  "/stats/user/{user}/genre-activity?range=this_month",
   ...["this_month", "all_time"].flatMap((range) => [
     `/stats/user/{user}/release-groups?range=${range}&count=5`,
     `/stats/user/{user}/artists?range=${range}&count=6`,

@@ -78,6 +78,14 @@
     latest: () =>
       lb("/user/{user}/playing-now").then(({ payload }) =>
         payload.listens?.length ? toListen(payload.listens[0], true) : data.recent().then((r) => r[0] || null)),
+    // Genre = { name, share }: this month's listens per MusicBrainz genre, summed across the hours ListenBrainz splits them into.
+    genres: () =>
+      lb("/stats/user/{user}/genre-activity?range=this_month").then(({ payload }) => {
+        const counts = new Map();
+        for (const g of payload.genre_activity || []) counts.set(g.genre, (counts.get(g.genre) || 0) + g.listen_count);
+        const total = [...counts.values()].reduce((a, b) => a + b, 0) || 1;
+        return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, n]) => ({ name, share: n / total }));
+      }),
     // ListenBrainz's own daily-computed charts, mapped onto the same ChartItem shape as recentCharts.
     charts: (range) =>
       Promise.all([
@@ -187,11 +195,11 @@
   const hourLabel = (h) => `${h % 12 || 12}${h < 12 ? "am" : "pm"}`;
 
   const PERSONAS = [
-    { from: 0, to: 5, name: "midnight comet", glyph: "☄", line: "you do your best listening while the city sleeps" },
+    { from: 0, to: 5, name: "midnight comet", glyph: "☄", line: "the best listening happens while the city sleeps" },
     { from: 5, to: 11, name: "morning star", glyph: "✦", line: "first light, first song" },
-    { from: 11, to: 17, name: "daylight drifter", glyph: "☀", line: "the soundtrack to your afternoons" },
+    { from: 11, to: 17, name: "daylight drifter", glyph: "☀", line: "the soundtrack to slow afternoons" },
     { from: 17, to: 22, name: "twilight listener", glyph: "☾", line: "music for when the sky turns blue" },
-    { from: 22, to: 24, name: "midnight comet", glyph: "☄", line: "you do your best listening while the city sleeps" },
+    { from: 22, to: 24, name: "midnight comet", glyph: "☄", line: "the best listening happens while the city sleeps" },
   ];
 
   function patterns(listens) {
@@ -335,17 +343,25 @@
           <div class="clock-center"><span>${p.persona.glyph}</span><b>${hourLabel(p.peak)}</b><small>peak hour</small></div>
         </div>
         <div class="persona">
-          <p class="kicker-sm">your listening sign</p>
+          <p class="kicker-sm">current listening sign</p>
           <h3>${p.persona.name}</h3>
           <p>${p.persona.line}.</p>
-          <p class="dim">${Math.round(p.nightShare * 100)}% of your listens happen between 10pm and 4am.</p>
+          <p class="dim">${Math.round(p.nightShare * 100)}% of my listens happen between 10pm and 4am.</p>
         </div>
       </div>
       <h4 class="m-h">the last seven days</h4>
       <div class="week">${p.last7.map((d) => `
         <div class="week-col" title="${d.count} listens · ${hoursText(d.minutes)}">
           <span class="week-bar" style="--h:${(d.minutes / maxDay) * 100}%"></span>
-          <small>${d.label}</small></div>`).join("")}</div>`;
+          <small>${d.label}</small></div>`).join("")}</div>
+      <h4 class="m-h">into lately</h4>
+      <div class="genres"><p class="dim">tuning in…</p></div>`;
+    const row = $(".genres", box);
+    data.genres().then((gs) => {
+      row.innerHTML = gs.length
+        ? gs.map((g, i) => `<span class="genre${i === 0 ? " is-top" : ""}">${esc(g.name)}<em>${Math.round(g.share * 100)}%</em></span>`).join("")
+        : `<p class="dim">no genres tagged this month yet ✦</p>`;
+    }, () => (row.innerHTML = `<p class="dim">genres are out of reach right now ✦</p>`));
   }
 
   function chartsBody(c, note) {
@@ -381,7 +397,7 @@
     const show = (range) => {
       for (const b of box.querySelectorAll("[data-range]")) b.setAttribute("aria-selected", b.dataset.range === range);
       if (range === "recent") {
-        body.innerHTML = chartsBody(recentCharts(listens), `from your last ${plural(listens.length, "listen")}`);
+        body.innerHTML = chartsBody(recentCharts(listens), `from my last ${plural(listens.length, "listen")}`);
         return hydrate(body);
       }
       body.innerHTML = `<p class="dim m-empty">tuning in…</p>`;
