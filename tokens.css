@@ -44,19 +44,27 @@
 }
 
 /* One palette per window: ground, text, quieter text, accent (also the icon's light), and hairline. */
+:root { color-scheme: dark; }
 :root, .win { --bg: #16171a; --fg: #f3f1ec; --soft: #b9b6b0; --acc: #cfa077; --acc-2: #a9dcec; --rule: rgba(243, 241, 236, .24); }
 .win[data-id=about]    { --bg: #04181f; --fg: #e8f0ef; --soft: #a5bcbd; --acc: #d3a57c; --acc-2: #8fd3ea; --rule: rgba(211, 165, 124, .45); }
-.win[data-id=projects] { --bg: #f8fafd; --fg: #0a1437; --soft: #4b5675; --acc: #0f4fc0; --acc-2: #0d6f9e; --rule: rgba(10, 20, 55, .22); --plate-pale: #cfe4f7; }
+.win[data-id=projects] { --bg: #0c1119; --fg: #eef3fb; --soft: #a4b0c6; --acc: #86b0ff; --acc-2: #7cc8ee; --rule: rgba(134, 176, 255, .28); --plate: #1450bd; --plate-deep: #1b2a4d; --plate-pale: #b4cdea; --plate-ink: #0a1437; }
 .win[data-id=links]    { --bg: #020d33; --fg: #dbe7ff; --soft: #9db3e2; --acc: #7dabff; --acc-2: #7dabff; --rule: rgba(125, 171, 255, .36); }
-.win[data-id=contact]  { --bg: #f2dfa9; --fg: #1d1710; --soft: #5c4a30; --acc: #8f3d18; --acc-2: #8f3d18; --rule: rgba(29, 23, 16, .36); }
+.win[data-id=contact]  { --bg: #2b1d10; --fg: #f6e6bd; --soft: #cdb48a; --acc: #f0a565; --acc-2: #f0a565; --rule: rgba(246, 230, 189, .32); }
 .win[data-id=wish]     { --bg: #0a4459; --fg: #ffffff; --soft: #c4e4ee; --acc: #ffe14f; --acc-2: #7fdcf2; --rule: rgba(255, 255, 255, .32); --lid: #04222f; }
 .win[data-id=music]    { --bg: #101617; --fg: #e8f3f8; --soft: #a3b9c2; --acc: #8accf6; --acc-2: #8accf6; --rule: rgba(138, 204, 246, .34); --vinyl: #080b0c; --groove: #1f2b30; --shine: rgba(138, 204, 246, .3); }
-.win[data-id=tunes]    { --bg: #fbfcfe; --fg: #0b1f3a; --soft: #4a5d76; --acc: #0f55c4; --acc-2: #22b8ee; --rule: rgba(11, 31, 58, .2); --space: #04060d; --space-soft: #a9b6cc; --after-dark: #6f9bff; }
+.win[data-id=tunes]    { --bg: #15122b; --fg: #eeecfb; --soft: #b0abcf; --acc: #a5b4ff; --acc-2: #4fcdf5; --rule: rgba(165, 180, 255, .28); --space: #04060d; --space-soft: #a9b6cc; --after-dark: #6f9bff; }
 .win[data-id=stats]    { --bg: #0b0b0c; --fg: #ecebe8; --soft: #a9a8a4; --acc: #ecebe8; --acc-2: #a9dcec; --rule: rgba(236, 235, 232, .24); }
-.win[data-id=suisei]   { --bg: #020d33; --fg: #dbe7ff; --soft: #9db3e2; --acc: #7dabff; --acc-2: #a9dcec; --rule: rgba(125, 171, 255, .36); --petal: #1c5be8; --petal-deep: #03237e; }
-:is(.win[data-id=notes], .win[data-id=write])    { --bg: #e9ecf1; --fg: #0c1838; --soft: #48536e; --acc: #173f94; --acc-2: #173f94; --rule: rgba(12, 24, 56, .24); }
+.win[data-id=suisei]   { --bg: #020d33; --fg: #dbe7ff; --soft: #9db3e2; --acc: #7dabff; --acc-2: #a9dcec; --rule: rgba(125, 171, 255, .36); --petal-deep: #03237e; }
+:is(.win[data-id=notes], .win[data-id=write])    { --bg: #262d3a; --fg: #ebeef5; --soft: #b6bfd0; --acc: #b3caff; --acc-2: #b3caff; --rule: rgba(235, 238, 245, .24); --code: #141924; --code-fg: #ebeef5; }
 .win[data-id=game]     { --bg: #120204; --fg: #fbeed6; --soft: #d0a98d; --acc: #efc06f; --acc-2: #ff6b74; --rule: rgba(239, 192, 111, .36); --velvet: #7d0f1a; --velvet-2: #3a060c; --well: #0b0204; }
 .win[data-id=lariat]   { --bg: #250509; --fg: #f7ddb0; --soft: #d6ab80; --acc: #f4cf8a; --acc-2: #ff7a80; --rule: rgba(244, 207, 138, .36); --velvet: #8c1420; --velvet-2: #4a0810; }
+
+/* Light mode, off until someone asks for it in settings: five windows go back to paper, and everything else stays night. */
+.light :is(.win[data-id=projects], .win[data-id=contact], .win[data-id=tunes], .win[data-id=notes], .win[data-id=write]) { color-scheme: light; }
+.light .win[data-id=projects] { --bg: #f8fafd; --fg: #0a1437; --soft: #4b5675; --acc: #0f4fc0; --acc-2: #0d6f9e; --rule: rgba(10, 20, 55, .22); --plate: #0f4fc0; --plate-deep: #0a1437; --plate-pale: #cfe4f7; }
+.light .win[data-id=contact]  { --bg: #f2dfa9; --fg: #1d1710; --soft: #5c4a30; --acc: #8f3d18; --acc-2: #8f3d18; --rule: rgba(29, 23, 16, .36); }
+.light .win[data-id=tunes]    { --bg: #fbfcfe; --fg: #0b1f3a; --soft: #4a5d76; --acc: #0f55c4; --acc-2: #22b8ee; --rule: rgba(11, 31, 58, .2); }
+.light :is(.win[data-id=notes], .win[data-id=write]) { --bg: #e9ecf1; --fg: #0c1838; --soft: #48536e; --acc: #173f94; --acc-2: #173f94; --rule: rgba(12, 24, 56, .24); --code: #0c1838; --code-fg: #e9ecf1; }
 
 /* Each desk icon's light, bright enough for the night sky. */
 .desk-icon { --glow: #cfa077; }

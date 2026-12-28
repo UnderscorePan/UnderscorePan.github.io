@@ -1,4 +1,4 @@
-"""Draws the plates: one engraving per project, and the crown flower for inspiration. Hairlines plus one light, like the icons.
+"""Draws the plates: one engraving per project. Hairlines plus one light, like the icons.
 Run from the site root: python3 scripts/plates.py   (it fills every <svg data-plate="name"> in index.html)"""
 import math, re
 from icons import n, star
@@ -32,17 +32,7 @@ def mountain():  # the older sibling: a blurry blue mountain
     return lines(s, .8) + light(268, 44, 16)
 def tasks():  # one thing done
     return lines("".join(f"M150 {46+i*30}h14v14h-14ZM180 {53+i*30}H{(296, 262, 282, 244)[i]}" for i in range(4)), .8) + light(157, 83, 15)
-def flower():  # a crown pressed between petals, for inspiration
-    out = ""
-    for ring, (count, r, w, o) in enumerate(((12, 150, 46, .35), (10, 116, 42, .55), (8, 82, 34, .8))):
-        d = ""
-        for i in range(count):
-            a = (i + ring*.5) / count * 2*math.pi - math.pi/2; c, s = math.cos(a), math.sin(a)
-            p = lambda x, y: f"{n(160 + x*c - y*s)} {n(160 + x*s + y*c)}"
-            d += f"M{p(34,0)}C{p(r*.5,w)} {p(r*.86,w*.9)} {p(r,0)}C{p(r*.86,-w*.9)} {p(r*.5,-w)} {p(34,0)}M{p(40,0)}L{p(r*.8,0)}"
-        out += lines(d, o)
-    return out + '<circle cx="160" cy="160" r="38" class="core"/><use href="#i-crown" x="133" y="131" width="54" height="54"/>'
-PLATES = {f.__name__: f for f in (cards, calendar, desk, parking, rounds, bars, mountain, tasks, flower)}
+PLATES = {f.__name__: f for f in (cards, calendar, desk, parking, rounds, bars, mountain, tasks)}
 if __name__ == "__main__":
     html = open("index.html").read()
     html, k = re.subn(r'(<svg data-plate="(\w+)"[^>]*>).*?</svg>', lambda m: m[1] + PLATES[m[2]]() + "</svg>", html, flags=re.S)

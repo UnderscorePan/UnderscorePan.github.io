@@ -11,7 +11,7 @@ const store = {
   get: (k, d) => JSON.parse(localStorage.getItem("comet." + k) ?? JSON.stringify(d)),
   set: (k, v) => localStorage.setItem("comet." + k, JSON.stringify(v)),
 };
-const settings = { comets: true, trail: true, twinkle: true, sfx: true, sfxVolume: 0.6, ...store.get("settings", {}) };
+const settings = { comets: true, trail: true, twinkle: true, light: false, sfx: true, sfxVolume: 0.6, ...store.get("settings", {}) };
 const stats = store.get("stats", { visits: 0, comets: 0, wishes: 0 });
 stats.visits++;
 
@@ -352,6 +352,7 @@ const onOpen = {
     form.addEventListener("input", (e) => {
       settings[e.target.name] = e.target[field(e.target)];
       store.set("settings", settings);
+      setTheme(settings.light);
       if (e.target.type === "range") sfx.play("tick");
     });
   },
@@ -951,17 +952,26 @@ const sky = (() => {
   return { launch, touch, reveal };
 })();
 
-/* ---------- comet cursor: a tapered tail of light, shedding a few stars when you move fast ---------- */
+/* ---------- comet cursor: the welcome comet in small, flying a little behind the pointer so it never covers what you aim at ---------- */
 (() => {
-  const TAIL_MS = 260; // how long a point of the tail lingers
-  const [CORE, GLOW] = ["--comet-core", "--comet-glow"].map((n) => rgbOf(n).join());
+  const TAIL_MS = 300; // how long a point of the tail lingers
+  const GAP = 15; // px between the pointer and the star
+  const [CORE, GLOW, TAIL] = ["--comet-core", "--comet-glow", "--comet-tail"].map((n) => rgbOf(n).join());
   const COLORS = ["--comet-core", "--comet-glow", "--comet-glow", "--comet-spark"].map(ink);
+  // Full light on the open sky, soft over anything you might be reading, and blue rather than white on a light window.
+  const GROUNDS = {
+    sky: { strength: 1, core: CORE, glow: GLOW },
+    dark: { strength: 0.27, core: CORE, glow: GLOW },
+    light: { strength: 0.2, core: TAIL, glow: TAIL },
+  };
+  const STAR = new Path2D("M0-1Q.12-.12 1 0Q.12 .12 0 1Q-.12 .12-1 0Q-.12-.12 0-1Z");
   const canvas = Object.assign(document.createElement("canvas"), { className: "comet-cursor" });
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
   const g = canvas.getContext("2d");
-  const tail = []; // { x, y, t }
+  const path = []; // { x, y, t }, oldest first
   const sparks = []; // { x, y, vx, vy, r, spin, color, life }
+  let ground = GROUNDS.sky;
   let dpr = 1;
   let running = false;
 
@@ -973,69 +983,89 @@ const sky = (() => {
   fit();
   addEventListener("resize", fit);
 
-  function star(x, y, r, spin) {
+  function groundUnder(el) {
+    if (el.matches?.("#sky, .desktop, .home, .desk-icons, body, html")) return GROUNDS.sky;
+    const win = el.closest?.(".win");
+    return win && getComputedStyle(win).colorScheme === "light" ? GROUNDS.light : GROUNDS.dark;
+  }
+
+  function star(x, y, r, spin = 0) {
     g.save();
     g.translate(x, y);
     g.rotate(spin);
-    g.beginPath();
-    for (let i = 0; i < 4; i++) {
-      g.rotate(Math.PI / 2);
-      g.quadraticCurveTo(r * 0.18, r * 0.18, 0, r);
-    }
-    g.fill();
+    g.scale(r, r);
+    g.fill(STAR);
     g.restore();
   }
 
+  // The place this many pixels back along the path, and the index of the point just after it.
+  function back(px) {
+    for (let i = path.length - 1; i > 0; i--) {
+      const a = path[i], b = path[i - 1], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d >= px) return { x: a.x + ((b.x - a.x) * px) / d, y: a.y + ((b.y - a.y) * px) / d, t: a.t, i };
+      px -= d;
+    }
+    return { ...path[0], i: 0 };
+  }
+
+  // One tapering shape along the path: widest behind the star, nothing at the end.
+  function ribbon(points, now, width, fill) {
+    const left = [], right = [];
+    points.forEach((p, i) => {
+      const a = points[Math.max(0, i - 2)], b = points[Math.min(points.length - 1, i + 2)];
+      const w = (width / 2) * Math.max(0, 1 - (now - p.t) / TAIL_MS) ** 0.9 / (Math.hypot(b.x - a.x, b.y - a.y) || 1);
+      left.push([p.x - (b.y - a.y) * w, p.y + (b.x - a.x) * w]);
+      right.unshift([p.x + (b.y - a.y) * w, p.y - (b.x - a.x) * w]);
+    });
+    g.beginPath();
+    for (const [x, y] of left.concat(right)) g.lineTo(x, y);
+    g.fillStyle = fill;
+    g.fill();
+  }
+
+  function comet(now) {
+    const head = back(GAP), from = back(GAP + 4), end = path[0];
+    const k = ground.strength * (1 - (now - path.at(-1).t) / TAIL_MS);
+    const points = [...path.slice(0, from.i), from];
+    const fade = (...stops) => {
+      const f = g.createLinearGradient(head.x, head.y, end.x, end.y);
+      for (const [at, color, alpha] of stops) f.addColorStop(at, `rgba(${color},${(alpha * k).toFixed(3)})`);
+      return f;
+    };
+    ribbon(points, now, 8, fade([0, ground.glow, 0.22], [0.45, TAIL, 0.2], [1, TAIL, 0]));
+    ribbon(points, now, 2.2, fade([0, ground.core, 0.4], [0.5, ground.glow, 0.16], [1, ground.glow, 0]));
+    g.fillStyle = `rgba(${ground.core},${(0.46 * k).toFixed(3)})`;
+    star(head.x, head.y, 7);
+  }
+
   function draw(now) {
-    while (tail.length && now - tail[0].t > TAIL_MS) tail.shift();
+    while (path.length && now - path[0].t > TAIL_MS) path.shift();
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, innerWidth, innerHeight);
-    g.lineCap = "round";
-    // Two passes: a wide blue glow, then a thin white core, both tapering toward the oldest point.
-    for (const [color, width, alpha] of [[GLOW, 5, 0.2], [CORE, 1.8, 0.45]]) {
-      for (let i = 1; i < tail.length; i++) {
-        const k = 1 - (now - tail[i].t) / TAIL_MS;
-        g.strokeStyle = `rgba(${color},${(k * alpha).toFixed(3)})`;
-        g.lineWidth = 0.5 + k * width;
-        g.beginPath();
-        g.moveTo(tail[i - 1].x, tail[i - 1].y);
-        g.lineTo(tail[i].x, tail[i].y);
-        g.stroke();
-      }
-    }
-    if (tail.length) {
-      const head = tail[tail.length - 1];
-      const k = 1 - (now - head.t) / TAIL_MS;
-      const glow = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, 7);
-      glow.addColorStop(0, `rgba(${CORE},${(k * 0.45).toFixed(3)})`);
-      glow.addColorStop(1, `rgba(${GLOW},0)`);
-      g.fillStyle = glow;
-      g.beginPath();
-      g.arc(head.x, head.y, 7, 0, Math.PI * 2);
-      g.fill();
-    }
     for (const p of sparks) {
       p.life -= 1 / 50;
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.02;
       p.spin += 0.08;
-      g.globalAlpha = Math.max(0, p.life) * 0.55;
+      g.globalAlpha = Math.max(0, p.life) * 0.3 * ground.strength;
       g.fillStyle = p.color;
       star(p.x, p.y, p.r * (0.6 + p.life * 0.4), p.spin);
     }
     g.globalAlpha = 1;
     for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
-    if (tail.length || sparks.length) requestAnimationFrame(draw);
+    if (path.length > 2) comet(now);
+    if (path.length || sparks.length) requestAnimationFrame(draw);
     else running = false;
   }
 
   addEventListener("pointermove", (e) => {
     if (!settings.trail || reduceMotion || e.pointerType !== "mouse") return;
-    const prev = tail[tail.length - 1];
-    tail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+    const prev = path.at(-1);
+    ground = groundUnder(e.target);
+    path.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     const speed = prev ? Math.hypot(e.clientX - prev.x, e.clientY - prev.y) : 0;
-    if (Math.random() < Math.min(0.3, speed / 70)) {
+    if (ground === GROUNDS.sky && Math.random() < Math.min(0.1, speed / 70)) {
       sparks.push({
         x: e.clientX + (Math.random() - 0.5) * 8,
         y: e.clientY + (Math.random() - 0.5) * 8,

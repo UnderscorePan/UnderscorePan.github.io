@@ -145,8 +145,8 @@ wheel = "".join(out)
 
 # ---- the lines over the wheel, in the poster's own 960x560 box ----
 out.clear()
-O1 = "M-30 330C190 70 620 -40 1000 150"
-O2 = "M-20 470C260 520 760 420 990 30"      # .planet in style.css rides these two paths
+O1 = "M-30 330C190 70 620 -40 1000 150S1330 390 1420 580"
+O2 = "M-20 470C260 520 760 420 990 30S1090 -160 1120 -240"      # .planet in style.css rides these two paths
 w('<svg class="poster-lines" viewBox="0 0 960 560" preserveAspectRatio="xMidYMid slice"><defs>')
 w(f'<path id="po-1" d="{O1}"/>')
 w('<linearGradient id="sw-dust" gradientUnits="userSpaceOnUse" x1="372" y1="300" x2="-20" y2="372"><stop offset="0" stop-color="var(--comet-core)" stop-opacity=".95"/><stop offset=".25" stop-color="var(--comet-glow)" stop-opacity=".6"/>'
@@ -158,7 +158,7 @@ w('<filter id="sw-blur6" x="-100%" y="-100%" width="300%" height="300%"><feGauss
 w('<filter id="sw-blur2" x="-20%" y="-40%" width="140%" height="180%"><feGaussianBlur stdDeviation="2"/></filter>')
 w('</defs>')
 w(f'<use href="#po-1" class="ln ice"/><path class="ln" d="{O2}"/><ellipse class="ln" cx="560" cy="250" rx="450" ry="215" transform="rotate(-24 560 250)"/>')
-w('<text class="orbit-text"><textPath href="#po-1" startOffset="47%">On this starry night, a song echoes across the city</textPath></text>')
+w('<text class="orbit-text"><textPath href="#po-1" startOffset="528">On this starry night, a song echoes across the city</textPath></text>')
 w('<circle class="planet" r="5"/><circle class="planet p2" r="4"/><circle class="planet p3" r="3.5"/>')
 
 # ---- the comet: a curved dust tail, straight ion streaks, a small bright head ----
