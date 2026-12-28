@@ -2,6 +2,11 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const isNarrow = () => innerWidth <= 720;
 
+// tokens.css holds every colour; canvas code reads them here. ink("--ice") is "#a9dcec", tint("--ice", .5) is that at half strength.
+const ink = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const rgbOf = (name) => { const h = ink(name); return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+const tint = (name, alpha) => `rgba(${rgbOf(name).join()},${alpha})`;
+
 const store = {
   get: (k, d) => JSON.parse(localStorage.getItem("comet." + k) ?? JSON.stringify(d)),
   set: (k, v) => localStorage.setItem("comet." + k, JSON.stringify(v)),
@@ -14,9 +19,14 @@ stats.visits++;
 const registry = new Map(
   [...document.querySelectorAll("template[data-win]")].map((t) => {
     const [w, h] = t.dataset.size.split("x").map(Number);
-    return [t.dataset.win, { template: t, title: t.dataset.title, icon: t.dataset.icon, color: t.dataset.color, glow: t.dataset.glow, place: t.dataset.place, resizable: t.dataset.resize !== "fixed", w, h }];
+    return [t.dataset.win, { template: t, title: t.dataset.title, icon: t.dataset.icon, place: t.dataset.place, resizable: t.dataset.resize !== "fixed", w, h }];
   })
 );
+
+// The site is a record, so each window has a track number. The writing desk is private and stays off the sleeve.
+const tracks = [...registry.keys()].filter((id) => id !== "write");
+const two = (n) => String(n).padStart(2, "0");
+const trackOf = (id) => (tracks.includes(id) ? two(tracks.indexOf(id) + 1) : "");
 
 const desktop = $("#desktop");
 const openWindows = new Map();
@@ -26,10 +36,10 @@ let topZ = 10;
 for (const [id, win] of registry) {
   if (win.place === "dock") {
     $("#dock-tabs").insertAdjacentHTML("beforeend",
-      `<button class="dock-tab" data-open="${id}" style="--tab:${win.color}"><svg><use href="#${win.icon}"/></svg>${win.title}</button>`);
+      `<button class="dock-tab" data-open="${id}"><svg><use href="#${win.icon}"/></svg>${win.title}</button>`);
   } else if (win.place === "desk") {
     $("#desk-icons").insertAdjacentHTML("beforeend",
-      `<button class="desk-icon" data-open="${id}" style="--tab:${win.color};--glow:${win.glow}"><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
+      `<button class="desk-icon" data-open="${id}"><small aria-hidden="true">${trackOf(id)}</small><svg><use href="#${win.icon}"/></svg><span>${win.title}</span></button>`);
   }
 }
 
@@ -76,16 +86,16 @@ function openWin(id) {
   el.dataset.id = id;
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", win.title);
-  el.style.setProperty("--tab", win.color);
   el.innerHTML = `
     <header class="win-bar">
-      <div class="win-tab" title="Drag this tab to move the window"><span class="grip" aria-hidden="true"></span><svg><use href="#${win.icon}"/></svg><h2>${win.title}</h2></div>
+      <div class="win-tab" title="Drag this tab to move the window"><span class="track" aria-hidden="true">${trackOf(id)}</span><h2>${win.title}</h2></div>
       <div class="win-shoulder">
-        <button class="win-btn max" type="button" aria-label="Maximize window">□</button>
-        <button class="win-btn close" type="button" aria-label="Close window">✕</button>
+        <button class="win-btn max" type="button" aria-label="Maximize window"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 1H10V10H1Z"/></svg></button>
+        <button class="win-btn close" type="button" aria-label="Close window"><svg viewBox="0 0 11 11" aria-hidden="true"><path d="M1 1L10 10M10 1L1 10"/></svg></button>
       </div>
     </header>
-    <div class="win-frame"><div class="win-body"></div></div>
+    <div class="win-frame"><div class="win-body"></div>
+      <div class="sleeve" aria-hidden="true"><span>comet.desk</span><i></i><svg class="mark-star"><use href="#i-star"/></svg>${trackOf(id) && `<b>${trackOf(id)}</b><em>${two(tracks.length)}</em>`}</div></div>
     ${win.resizable ? `<span class="win-grip" title="Drag to resize · double-click to reset"></span>` : ""}`;
   const body = $(".win-body", el);
   body.append(win.template.content.cloneNode(true));
@@ -503,10 +513,7 @@ const sky = (() => {
     const [c, g] = layer(w, h);
 
     const night = g.createLinearGradient(0, 0, 0, h);
-    night.addColorStop(0, "#02030b");
-    night.addColorStop(0.5, "#040922");
-    night.addColorStop(0.8, "#0a1645");
-    night.addColorStop(1, "#1a2c72");
+    ["--sky-top", "--sky-high", "--sky-low", "--sky-horizon"].forEach((n, i) => night.addColorStop([0, 0.5, 0.8, 1][i], ink(n)));
     g.fillStyle = night;
     g.fillRect(0, 0, w, h);
 
@@ -519,6 +526,7 @@ const sky = (() => {
     const lw = Math.ceil(w / S), lh = Math.ceil(h / S);
     const img = new ImageData(lw, lh);
     const scale = 3.2 / Math.min(w, h);
+    const cool = rgbOf("--milk-cool"), warmth = rgbOf("--milk-warm").map((v, i) => v - cool[i]);
     for (let py = 0; py < lh; py++) {
       for (let px = 0; px < lw; px++) {
         const x = px * S, y = py * S;
@@ -537,10 +545,8 @@ const sky = (() => {
         glow *= 1 - 0.8 * lane;
         const warm = core * Math.exp(-dn * dn * 3) * 0.8;
         const i = (py * lw + px) * 4;
-        img.data[i] = 120 + 135 * warm;
-        img.data[i + 1] = 150 + 70 * warm + 20 * fine;
-        img.data[i + 2] = 255 - 70 * warm;
-        img.data[i + 3] = Math.min(255, glow * 110);
+        for (let k = 0; k < 3; k++) img.data[i + k] = cool[k] + warmth[k] * warm;
+        img.data[i + 3] = Math.min(255, glow * 93.5 * Math.exp(-((t - 0.6) ** 2) * 5));
       }
     }
     const [low, lg] = layer(lw, lh, 1);
@@ -550,7 +556,7 @@ const sky = (() => {
     g.drawImage(low, 0, 0, w, h);
 
     // Unresolved stars, clustered where the Milky Way's clouds are dense.
-    const dust = Math.round((w * h) / 140);
+    const dust = Math.round(((w * h) / 140) * 0.45);
     for (let i = 0; i < dust; i++) {
       const x = Math.random() * w, y = Math.random() * h;
       const rx = x - ax, ry = y - ay;
@@ -567,54 +573,56 @@ const sky = (() => {
 
     // Airglow and the city's light dome along the horizon.
     const air = g.createLinearGradient(0, h, 0, h * 0.5);
-    air.addColorStop(0, "rgba(90,140,255,0.32)");
-    air.addColorStop(0.18, "rgba(90,200,255,0.1)");
-    air.addColorStop(0.35, "rgba(120,110,255,0.04)");
-    air.addColorStop(1, "rgba(80,120,255,0)");
+    air.addColorStop(0, tint("--sky-air", 0.032));
+    air.addColorStop(0.18, tint("--sky-air", 0.012));
+    air.addColorStop(0.35, tint("--sky-air", 0.004));
+    air.addColorStop(1, tint("--sky-air", 0));
     g.fillStyle = air;
     g.fillRect(0, 0, w, h);
     const dome = g.createRadialGradient(w * 0.62, h * 1.05, 0, w * 0.62, h * 1.05, w * 0.55);
-    dome.addColorStop(0, "rgba(140,200,255,0.22)");
-    dome.addColorStop(0.4, "rgba(110,150,255,0.08)");
-    dome.addColorStop(1, "rgba(110,150,255,0)");
+    dome.addColorStop(0, tint("--sky-dome", 0.022));
+    dome.addColorStop(0.4, tint("--sky-dome", 0.007));
+    dome.addColorStop(1, tint("--sky-dome", 0));
     g.fillStyle = dome;
     g.fillRect(0, 0, w, h);
     g.globalCompositeOperation = "source-over";
     return c;
   }
 
-  /* a far-off city asleep under the sky: two layers of rooftops, sparse lit windows, beacons on the masts */
+  /* a far-off town asleep under the sky: two thin layers of rooftops, a few lit windows, beacons on the masts */
   function paintSkyline() {
     const [c, g] = layer(W, H);
+    const ground = W > 720 ? H : H - 64; // phones: above the bottom bar
     const lights = [];
+    const [lamp, screenGlow, haze] = ["--city-lamp", "--city-screen", "--city-haze"].map((n) => rgbOf(n).join());
     const envelope = (x) => 0.35 + 0.65 * Math.exp(-(((x / W) - 0.62) ** 2) * 9) + 0.25 * (noise(x * 0.01, 3.7) - 0.5);
-    for (const [base, maxH, minW, maxW, color, litP, near] of [
-      [H * 0.935, H * 0.11, 10, 34, "#0b1640", 0.05, false],
-      [H * 0.965, H * 0.17, 16, 52, "#040820", 0.09, true],
+    for (const [maxH, minW, maxW, color, litP, near] of [
+      [46, 4, 13, ink("--city-far"), 0, false],
+      [32, 6, 17, ink("--city-near"), 0.07, true],
     ]) {
       g.fillStyle = color;
-      g.fillRect(0, base, W, H - base);
+      g.fillRect(0, ground, W, H - ground);
       for (let x = -10; x < W + 10;) {
         const bw = rand(minW, maxW);
         const bh = Math.max(6, maxH * envelope(x) * rand(0.35, 1));
-        const top = base - bh;
+        const top = ground - bh;
         g.fillStyle = color;
         g.fillRect(x, top, bw, bh + 1);
         const kind = Math.random();
         if (kind < 0.25 && bw > 20) g.fillRect(x + bw * 0.2, top - bh * 0.12, bw * 0.6, bh * 0.12 + 1);
-        if (kind > 0.86 && bh > maxH * 0.55) {
-          const mx = x + bw / 2, mh = rand(10, 26);
+        if (kind > 0.86 && bh > maxH * 0.9) {
+          const mx = x + bw / 2, mh = 7;
           g.fillRect(mx - 0.75, top - mh, 1.5, mh);
           beacons.push({ x: mx, y: top - mh, phase: Math.random() * 6.28, near });
         }
         if (near) {
-          for (let wy = top + 5; wy < base - 4; wy += 6) {
+          for (let wy = top + 5; wy < ground - 4; wy += 6) {
             for (let wx = x + 3; wx < x + bw - 3; wx += 5) {
-              if (Math.random() < litP) lights.push([wx, wy, Math.random() < 0.72 ? "255,214,150" : "160,215,255", rand(0.45, 0.95)]);
+              if (Math.random() < litP) lights.push([wx, wy, Math.random() < 0.72 ? lamp : screenGlow, rand(0.45, 0.95)]);
             }
           }
         } else {
-          for (let k = 0; k < bw * bh * 0.004; k++) if (Math.random() < 0.5) lights.push([x + rand(1, bw - 2), top + rand(2, bh - 2), "190,215,255", rand(0.25, 0.5)]);
+          for (let k = 0; k < bw * bh * 0.004; k++) if (Math.random() < 0.5) lights.push([x + rand(1, bw - 2), top + rand(2, bh - 2), haze, rand(0.25, 0.5)]);
         }
         x += bw + (Math.random() < 0.15 ? rand(2, 10) : 0);
       }
@@ -623,18 +631,12 @@ const sky = (() => {
       g.fillStyle = `rgba(${rgb},${a})`;
       g.fillRect(x, y, 1.6, 2);
     }
-    const mist = g.createLinearGradient(0, H * 0.9, 0, H);
-    mist.addColorStop(0, "rgba(120,170,255,0)");
-    mist.addColorStop(0.5, "rgba(120,170,255,0.06)");
-    mist.addColorStop(1, "rgba(4,8,32,0.4)");
-    g.fillStyle = mist;
-    g.fillRect(0, H * 0.9, W, H * 0.1);
     return c;
   }
 
   function makeStars() {
-    return Array.from({ length: Math.round((W * H) / 2400) }, () => {
-      const b = Math.random() ** 3.2;
+    return Array.from({ length: Math.round((W * H) / 3000) }, () => {
+      const b = Math.random() ** 8;
       const y = Math.random() * H * 0.9;
       return {
         x: Math.random() * W,
@@ -643,6 +645,8 @@ const sky = (() => {
         temp: pickTemp(),
         depth: 0.25 + b * 0.75,
         low: Math.max(0, Math.min(1, (y / H - 0.45) / 0.45)),
+        hush: 0,
+        want: 0,
         phase: Math.random() * 6.28,
         r1: rand(0.0014, 0.0032),
         r2: rand(0.0041, 0.0077),
@@ -656,7 +660,7 @@ const sky = (() => {
     const boxes = [], placed = [];
     const star = (cx, cy, p) => {
       const b = Math.max(0.5, Math.min(1, 0.95 - p.mag * 0.1));
-      return { x: cx + p.dx * scale, y: cy + p.dy * scale, b, temp: pickTemp(), depth: 0.25 + b * 0.75, low: 0, phase: Math.random() * 6.28, r1: rand(0.0014, 0.0032), r2: rand(0.0041, 0.0077) };
+      return { fixed: true, hush: 0, want: 0, x: cx + p.dx * scale, y: cy + p.dy * scale, b, temp: pickTemp(), depth: 0.25 + b * 0.75, low: 0, phase: Math.random() * 6.28, r1: rand(0.0014, 0.0032), r2: rand(0.0041, 0.0077) };
     };
     // The big grouped unit goes first so it always finds room; the rest come in a fresh order each visit.
     const order = [...UNITS].sort(() => Math.random() - 0.5).sort((a, b) => b.asterisms.length - a.asterisms.length);
@@ -699,6 +703,9 @@ const sky = (() => {
     stars.push(...figures.filter((f) => !f.asterism).flatMap((f) => f.members));
   }
 
+  // Read once, since these are used on every frame.
+  const [CORE, GLOW, TAIL, FIGURE, ASTERISM, BEACON] = ["--comet-core", "--comet-glow", "--comet-tail", "--figure", "--asterism", "--city-beacon"].map((n) => rgbOf(n).join());
+
   function launch(force = false) {
     if (!force && !settings.comets) return;
     const fireball = force || Math.random() < 0.18;
@@ -728,9 +735,9 @@ const sky = (() => {
     const tx = m.x - (m.vx / mag) * tail, ty = m.y - (m.vy / mag) * tail;
 
     const grad = ctx.createLinearGradient(m.x, m.y, tx, ty);
-    grad.addColorStop(0, `rgba(255,255,255,${alpha})`);
-    grad.addColorStop(0.12, `rgba(170,235,255,${alpha * 0.8})`);
-    grad.addColorStop(1, "rgba(61,123,255,0)");
+    grad.addColorStop(0, `rgba(${CORE},${alpha})`);
+    grad.addColorStop(0.12, `rgba(${GLOW},${alpha * 0.8})`);
+    grad.addColorStop(1, `rgba(${TAIL},0)`);
     ctx.strokeStyle = grad;
     ctx.lineWidth = m.width;
     ctx.lineCap = "round";
@@ -740,13 +747,30 @@ const sky = (() => {
     ctx.stroke();
 
     const head = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, m.width * (m.fireball ? 7 : 4));
-    head.addColorStop(0, `rgba(255,255,255,${alpha})`);
-    head.addColorStop(0.3, `rgba(150,230,255,${alpha * 0.5})`);
-    head.addColorStop(1, "rgba(98,227,255,0)");
+    head.addColorStop(0, `rgba(${CORE},${alpha})`);
+    head.addColorStop(0.3, `rgba(${GLOW},${alpha * 0.5})`);
+    head.addColorStop(1, `rgba(${GLOW},0)`);
     ctx.fillStyle = head;
     ctx.beginPath();
     ctx.arc(m.x, m.y, m.width * (m.fireball ? 7 : 4), 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // Stars fade where text sits on the sky, so a bright one never lands behind a letter. Rechecked a few times a second,
+  // because icons get dragged, the phone's home scrolls and constellation names come and go.
+  const TEXT_ON_SKY = ".dock-brand, .dock-tab, .desk-icon > small, .desk-icon > span, .constellation-name, .home-hero :is(h1, p, h3, .hello, .name, .meta), .home-status, .stargaze-btn, .sky-bar";
+  const HUSH_REACH = 14;
+  function hush() {
+    const zones = [...document.querySelectorAll(TEXT_ON_SKY)].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.getBoundingClientRect()).filter((b) => b.width);
+    let changed = false;
+    for (const s of stars) {
+      const [x, y] = screen(s);
+      const want = zones.some((b) => x > b.left - HUSH_REACH && x < b.right + HUSH_REACH && y > b.top - HUSH_REACH && y < b.bottom + HUSH_REACH) ? 1 : 0;
+      changed ||= want !== s.want;
+      s.want = want;
+      if (reduceMotion) s.hush = want;
+    }
+    if (changed && reduceMotion) frame(0, 0);
   }
 
   const screen = (s) => [s.x + look.x * PARALLAX * s.depth, s.y + look.y * PARALLAX * s.depth];
@@ -767,7 +791,7 @@ const sky = (() => {
       const want = Math.max(pointer.presence > 0.02 && reach(f) < HOVER ? pointer.presence : 0, Math.min(1, f.flash * 2), revealed ? 0.4 : 0);
       f.glow = reduceMotion ? want : f.glow + (want - f.glow) * 0.08;
       if (f.glow < 0.02) continue;
-      ctx.strokeStyle = f.asterism ? `rgba(255,216,107,${0.45 * f.glow})` : `rgba(170,220,255,${0.5 * f.glow})`;
+      ctx.strokeStyle = f.asterism ? `rgba(${ASTERISM},${0.6 * f.glow})` : `rgba(${FIGURE},${0.55 * f.glow})`;
       ctx.setLineDash(f.asterism ? [3, 7] : []);
       for (const [i, j] of f.shape.lines) {
         const [ax, ay] = screen(f.members[i]), [bx, by] = screen(f.members[j]);
@@ -804,12 +828,16 @@ const sky = (() => {
     // Sit above the figure, unless that would tuck the name under the dock; then hang it below instead.
     const top = Math.min(...pts.map((p) => p[1])), bottom = Math.max(...pts.map((p) => p[1]));
     const below = top - 14 - 32 < $(".dock").getBoundingClientRect().bottom + 6;
-    label.classList.toggle("is-below", below);
     label.style.left = Math.max(70, Math.min(W - 70, pts.reduce((s, p) => s + p[0], 0) / pts.length)) + "px";
-    label.style.top = (below ? bottom + 14 : top - 14) + "px";
+    // A name that would land on an icon goes to the figure's other side, or slides left until it is clear.
+    const onIcon = () => { const a = label.getBoundingClientRect(); return [...document.querySelectorAll(".desk-icon")].some((e) => { const b = e.getBoundingClientRect(); return b.width && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top; }); };
+    const hang = (under) => { label.classList.toggle("is-below", under); label.style.top = (under ? bottom + 14 : top - 14) + "px"; };
     label.addEventListener("animationend", () => label.remove(), { once: true });
     document.querySelectorAll(".constellation-name").forEach((n) => n.remove());
     document.body.append(label);
+    hang(below);
+    if (!below && onIcon()) hang(true), onIcon() && hang(false);
+    for (let i = 0; i < 12 && onIcon(); i++) label.style.left = parseFloat(label.style.left) - 20 + "px";
   }
 
   function frame(t, dt) {
@@ -822,17 +850,18 @@ const sky = (() => {
     ctx.globalCompositeOperation = "lighter";
     for (const s of stars) {
       const [x, y] = screen(s);
+      s.hush += (s.want - s.hush) * 0.08;
       // Scintillation: steadier overhead, livelier and dimmer toward the horizon where there's more air.
       const amp = 0.1 + 0.4 * s.low;
       const sc = twinkle ? 1 + amp * (0.6 * Math.sin(s.phase + t * s.r1) + 0.4 * Math.sin(s.phase * 1.7 + t * s.r2)) : 1;
-      const a = Math.max(0, (0.18 + 0.6 * s.b) * sc * (1 - 0.5 * s.low ** 1.5));
+      const a = Math.max(0, (0.18 + 0.6 * s.b) * sc * (1 - 0.5 * s.low ** 1.5)) * (1 - 0.85 * s.hush);
       if (s.b < 0.08) {
         ctx.globalAlpha = a * 0.9;
         ctx.fillStyle = `rgb(${TEMPS[s.temp].rgb})`;
         ctx.fillRect(x - 0.5, y - 0.5, 1, 1);
         continue;
       }
-      const d = 6 + s.b * 26;
+      const d = (6 + s.b * 26) * (s.fixed ? 1 : 0.8);
       ctx.globalAlpha = Math.min(1, a);
       ctx.drawImage(sprites[s.temp], x - d / 2, y - d / 2, d, d);
       if (s.b > 0.8) {
@@ -865,8 +894,8 @@ const sky = (() => {
       if (on < 0.03) continue;
       const r = bc.near ? 5 : 3.5;
       const grd = ctx.createRadialGradient(bc.x, bc.y, 0, bc.x, bc.y, r);
-      grd.addColorStop(0, `rgba(255,120,110,${on})`);
-      grd.addColorStop(1, "rgba(255,80,80,0)");
+      grd.addColorStop(0, `rgba(${BEACON},${on})`);
+      grd.addColorStop(1, `rgba(${BEACON},0)`);
       ctx.fillStyle = grd;
       ctx.fillRect(bc.x - r, bc.y - r, r * 2, r * 2);
     }
@@ -903,6 +932,8 @@ const sky = (() => {
   });
   if (reduceMotion) frame(0, 0);
   else requestAnimationFrame(loop);
+  hush();
+  setInterval(hush, 150);
   // Light a figure and hand back its name, for the desk's right-click menu. Anywhere inside an asterism counts as it.
   function touch(x, y) {
     const f = figures.find((g) => g.asterism && inside(g.members.map(screen), x, y)) ?? figureAt(x, y);
@@ -923,7 +954,8 @@ const sky = (() => {
 /* ---------- comet cursor: a tapered tail of light, shedding a few stars when you move fast ---------- */
 (() => {
   const TAIL_MS = 260; // how long a point of the tail lingers
-  const COLORS = ["#ffffff", "#bfe6ff", "#7cc2ff", "#62e3ff", "#ffd86b"];
+  const [CORE, GLOW] = ["--comet-core", "--comet-glow"].map((n) => rgbOf(n).join());
+  const COLORS = ["--comet-core", "--comet-glow", "--comet-glow", "--comet-spark"].map(ink);
   const canvas = Object.assign(document.createElement("canvas"), { className: "comet-cursor" });
   canvas.setAttribute("aria-hidden", "true");
   document.body.append(canvas);
@@ -960,7 +992,7 @@ const sky = (() => {
     g.clearRect(0, 0, innerWidth, innerHeight);
     g.lineCap = "round";
     // Two passes: a wide blue glow, then a thin white core, both tapering toward the oldest point.
-    for (const [color, width, alpha] of [["124,194,255", 5, 0.2], ["255,255,255", 1.8, 0.45]]) {
+    for (const [color, width, alpha] of [[GLOW, 5, 0.2], [CORE, 1.8, 0.45]]) {
       for (let i = 1; i < tail.length; i++) {
         const k = 1 - (now - tail[i].t) / TAIL_MS;
         g.strokeStyle = `rgba(${color},${(k * alpha).toFixed(3)})`;
@@ -975,8 +1007,8 @@ const sky = (() => {
       const head = tail[tail.length - 1];
       const k = 1 - (now - head.t) / TAIL_MS;
       const glow = g.createRadialGradient(head.x, head.y, 0, head.x, head.y, 7);
-      glow.addColorStop(0, `rgba(255,255,255,${(k * 0.45).toFixed(3)})`);
-      glow.addColorStop(1, "rgba(98,227,255,0)");
+      glow.addColorStop(0, `rgba(${CORE},${(k * 0.45).toFixed(3)})`);
+      glow.addColorStop(1, `rgba(${GLOW},0)`);
       g.fillStyle = glow;
       g.beginPath();
       g.arc(head.x, head.y, 7, 0, Math.PI * 2);

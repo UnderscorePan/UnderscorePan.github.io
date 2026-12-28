@@ -1,0 +1,65 @@
+/* Every colour, size, line and speed on the site. The stylesheets read these directly, and the canvas code
+   (sky, comet trail, drill drop) reads them through ink() in app.js. The reasoning is in design/DESIGN.md. */
+:root {
+  /* type: Italiana breaks up under 30px, so it is only for posters. Gilda carries every other heading. */
+  --title: "Italiana", "Shippori Mincho", serif;
+  --head: "Gilda Display", "Shippori Mincho", serif;
+  --text: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+  --t-1: 38px; --t-2: 24px; --t-3: 19px; --t-body: 14px; --t-small: 12px;
+
+  /* line, space and motion */
+  --hair: 1px;
+  --s-1: 6px; --s-2: 12px; --s-3: 18px; --s-4: 26px; --s-5: 40px;
+  --quick: .18s; --slow: .45s; --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* the album's own colours: night, paper, bronze, ice */
+  --night: #08090d; --paper: #f3f1ec; --bronze: #cfa077; --ice: #a9dcec;
+  --shade: rgba(0, 0, 0, .55);
+  --night-hair: rgba(243, 241, 236, .24);
+
+  /* the sky */
+  --sky-top: #050609; --sky-high: #08090d; --sky-low: #0a0d16; --sky-horizon: #141a2b;
+  --sky-air: #5a86d8; --sky-dome: #8cb8e8;
+  --city-far: #0d1220; --city-near: #050609; --city-lamp: #ffd696; --city-screen: #a0d7ff; --city-haze: #bed7ff; --city-beacon: #ff786e;
+  --figure: #a9dcec; --asterism: #cfa077;
+  --orbit-strength: .13;
+
+  --milk-cool: #6f8fe0; --milk-warm: #e0a878;
+
+  /* the star wheel and its galaxy */
+  --wheel-line: rgba(207, 160, 119, .5); --wheel-faint: rgba(207, 160, 119, .2); --wheel-face: rgba(8, 9, 13, .5);
+  --galaxy-core: #ffe9cf; --galaxy-warm: #d9a77c; --galaxy-cool: #8f7fc8;
+
+  /* the comet, wherever it flies */
+  --comet-core: #ffffff; --comet-glow: #a9dcec; --comet-tail: #3d7bff; --comet-spark: #cfa077;
+
+  /* drill drop's seven pieces: the closest pair stays 23 apart in Lab when red-green colour-blind (the old set: 4) */
+  --block-I: #d4263a; --block-O: #f6d58a; --block-T: #e58ad0; --block-S: #1f9c84; --block-Z: #e07b26; --block-J: #5c8dff; --block-L: #ffffff;
+
+  /* shapes used as masks, so they take any colour */
+  --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0Q56 44 100 50Q56 56 50 100Q44 56 0 50Q44 44 50 0Z'/%3E%3C/svg%3E");
+  --rain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='240'%3E%3Cg stroke='%238accf6' stroke-width='.8'%3E%3Cpath d='M52 20L44 52M20 78L10 118M56 150L50 174M30 196L21 232' /%3E%3C/g%3E%3C/svg%3E");
+  --no-cover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%238ea4da' d='M50 30Q52 48 70 50Q52 52 50 70Q48 52 30 50Q48 48 50 30Z'/%3E%3Cellipse cx='50' cy='50' rx='38' ry='14' transform='rotate(-24 50 50)' fill='none' stroke='%238ea4da' stroke-width='.6'/%3E%3C/svg%3E");
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+
+/* One palette per window: ground, text, quieter text, accent (also the icon's light), and hairline. */
+:root, .win { --bg: #16171a; --fg: #f3f1ec; --soft: #b9b6b0; --acc: #cfa077; --acc-2: #a9dcec; --rule: rgba(243, 241, 236, .24); }
+.win[data-id=about]    { --bg: #04181f; --fg: #e8f0ef; --soft: #a5bcbd; --acc: #d3a57c; --acc-2: #8fd3ea; --rule: rgba(211, 165, 124, .45); }
+.win[data-id=projects] { --bg: #f8fafd; --fg: #0a1437; --soft: #4b5675; --acc: #0f4fc0; --acc-2: #0d6f9e; --rule: rgba(10, 20, 55, .22); --plate-pale: #cfe4f7; }
+.win[data-id=links]    { --bg: #020d33; --fg: #dbe7ff; --soft: #9db3e2; --acc: #7dabff; --acc-2: #7dabff; --rule: rgba(125, 171, 255, .36); }
+.win[data-id=contact]  { --bg: #f2dfa9; --fg: #1d1710; --soft: #5c4a30; --acc: #8f3d18; --acc-2: #8f3d18; --rule: rgba(29, 23, 16, .36); }
+.win[data-id=wish]     { --bg: #0a4459; --fg: #ffffff; --soft: #c4e4ee; --acc: #ffe14f; --acc-2: #7fdcf2; --rule: rgba(255, 255, 255, .32); --lid: #04222f; }
+.win[data-id=music]    { --bg: #101617; --fg: #e8f3f8; --soft: #a3b9c2; --acc: #8accf6; --acc-2: #8accf6; --rule: rgba(138, 204, 246, .34); --vinyl: #080b0c; --groove: #1f2b30; --shine: rgba(138, 204, 246, .3); }
+.win[data-id=tunes]    { --bg: #fbfcfe; --fg: #0b1f3a; --soft: #4a5d76; --acc: #0f55c4; --acc-2: #22b8ee; --rule: rgba(11, 31, 58, .2); --space: #04060d; --space-soft: #a9b6cc; --after-dark: #6f9bff; }
+.win[data-id=stats]    { --bg: #0b0b0c; --fg: #ecebe8; --soft: #a9a8a4; --acc: #ecebe8; --acc-2: #a9dcec; --rule: rgba(236, 235, 232, .24); }
+.win[data-id=suisei]   { --bg: #020d33; --fg: #dbe7ff; --soft: #9db3e2; --acc: #7dabff; --acc-2: #a9dcec; --rule: rgba(125, 171, 255, .36); --petal: #1c5be8; --petal-deep: #03237e; }
+:is(.win[data-id=notes], .win[data-id=write])    { --bg: #e9ecf1; --fg: #0c1838; --soft: #48536e; --acc: #173f94; --acc-2: #173f94; --rule: rgba(12, 24, 56, .24); }
+.win[data-id=game]     { --bg: #120204; --fg: #fbeed6; --soft: #d0a98d; --acc: #efc06f; --acc-2: #ff6b74; --rule: rgba(239, 192, 111, .36); --velvet: #7d0f1a; --velvet-2: #3a060c; --well: #0b0204; }
+.win[data-id=lariat]   { --bg: #250509; --fg: #f7ddb0; --soft: #d6ab80; --acc: #f4cf8a; --acc-2: #ff7a80; --rule: rgba(244, 207, 138, .36); --velvet: #8c1420; --velvet-2: #4a0810; }
+
+/* Each desk icon's light, bright enough for the night sky. */
+.desk-icon { --glow: #cfa077; }
+.desk-icon[data-open=wish] { --glow: #ffe14f; } .desk-icon[data-open=music] { --glow: #8accf6; } .desk-icon[data-open=tunes] { --glow: #6f9bff; }
+.desk-icon[data-open=stats] { --glow: #ecebe8; } .desk-icon[data-open=suisei] { --glow: #7dabff; } .desk-icon[data-open=notes] { --glow: #b9c8ea; }
+.desk-icon[data-open=game] { --glow: #ff4b57; } .desk-icon[data-open=lariat] { --glow: #f4cf8a; }

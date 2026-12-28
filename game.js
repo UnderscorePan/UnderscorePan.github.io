@@ -13,7 +13,7 @@
   const LOCK_RESETS = 15;
   const CLEAR_TIME = 0.32;
 
-  const COLORS = { I: "#e8455a", O: "#7cc2ff", T: "#ff9fbd", S: "#b79cff", Z: "#ffc46b", J: "#3d7bff", L: "#6fd8bf" };
+  const COLORS = Object.fromEntries([..."IOTSZJL"].map((type) => [type, ink("--block-" + type)]));
   // Each piece's cells at rotation 0 inside an n×n box (y grows downward).
   const SHAPES = {
     I: { n: 4, cells: [[0, 1], [1, 1], [2, 1], [3, 1]] },
@@ -62,18 +62,32 @@
   const pref = { music: true, volume: 0.15, best: 0, ...store.get("game", {}) };
   const savePref = () => store.set("game", pref);
 
-  // Blocks are 8×8 pixel tiles drawn crisp at any size: dark rim, lit top-left edge, shaded bottom-right, one glint.
-  const TILE = [".RRRRRR.", "RLLLLLLR", "RLGBBBDR", "RLBBBBDR", "RLBBBBDR", "RLBBBBDR", "RDDDDDDR", ".RRRRRR."];
-  const NAVY = "#0d1850";
+  // Blocks are flat foil plates with one engraved line, drawn at the screen's own resolution so edges stay sharp.
+  // The ghost is the same plate in outline.
+  const DPR = Math.min(2, devicePixelRatio || 1);
+  const WELL = ink("--night");
   const mix = (a, b, t) =>
     "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
   function tile(color, ghost) {
-    const c = Object.assign(document.createElement("canvas"), { width: 8, height: 8 });
+    const px = CELL * DPR;
+    const c = Object.assign(document.createElement("canvas"), { width: px, height: px });
     const g = c.getContext("2d");
-    const paint = ghost
-      ? { R: color, L: color + "30", G: color + "30", B: color + "30", D: color + "30" }
-      : { R: mix(color, NAVY, 0.55), L: mix(color, "#ffffff", 0.45), G: "#ffffff", B: color, D: mix(color, NAVY, 0.25) };
-    TILE.forEach((row, y) => [...row].forEach((k, x) => k !== "." && ((g.fillStyle = paint[k]), g.fillRect(x, y, 1, 1))));
+    const line = Math.round(DPR);
+    const frame = (inset) => g.strokeRect(inset + line / 2, inset + line / 2, px - 2 * inset - line, px - 2 * inset - line);
+    g.lineWidth = line;
+    if (ghost) {
+      g.fillStyle = color + "1f";
+      g.fillRect(line, line, px - 2 * line, px - 2 * line);
+      g.strokeStyle = color;
+      frame(line);
+      return c;
+    }
+    g.fillStyle = color;
+    g.fillRect(0, 0, px, px);
+    g.strokeStyle = mix(color, WELL, 0.72); // the gap between neighbours
+    frame(0);
+    g.strokeStyle = mix(color, WELL, 0.45); // the engraved line
+    frame(Math.round(4 * DPR));
     return c;
   }
   const sprites = {};
@@ -95,7 +109,8 @@
     const $$ = (s) => $(s, root);
     const board = $$(".dd-board");
     const ctx = board.getContext("2d");
-    const dpr = Math.min(2, devicePixelRatio || 1);
+    const dpr = DPR;
+    const [GOLD, FLASH] = [rgbOf("--block-O").join(), rgbOf("--comet-core").join()];
     board.width = COLS * CELL * dpr;
     board.height = ROWS * CELL * dpr;
     ctx.scale(dpr, dpr);
@@ -468,7 +483,6 @@
         canvas.style.height = h * types.length + "px";
       }
       c.setTransform(dpr, 0, 0, dpr, 0, 0);
-      c.imageSmoothingEnabled = false;
       c.clearRect(0, 0, w, h * types.length);
       c.globalAlpha = dim ? 0.35 : 1;
       types.forEach((type, i) => {
@@ -487,13 +501,12 @@
       const W = COLS * CELL;
       const H = ROWS * CELL;
       ctx.save();
-      ctx.imageSmoothingEnabled = false;
       ctx.clearRect(0, 0, W, H);
       if (fx.shake > 0.1) ctx.translate((Math.random() - 0.5) * fx.shake, (Math.random() - 0.5) * fx.shake);
-      ctx.strokeStyle = "rgba(170,215,255,.07)";
+      ctx.strokeStyle = `rgba(${GOLD},.09)`;
       ctx.lineWidth = 1;
-      for (let x = 1; x < COLS; x++) ctx.strokeRect(x * CELL, 0, 0, H);
-      for (let y = 1; y < ROWS; y++) ctx.strokeRect(0, y * CELL, W, 0);
+      for (let x = 1; x < COLS; x++) ctx.strokeRect(x * CELL + 0.5, 0, 0, H);
+      for (let y = 1; y < ROWS; y++) ctx.strokeRect(0, y * CELL + 0.5, W, 0);
 
       const t = g.phase === "clear" ? g.clearT / CLEAR_TIME : 0;
       for (let y = HIDDEN; y < ROWS + HIDDEN; y++) {
@@ -509,7 +522,7 @@
             const cx = W / 2 + (px + CELL / 2 - W / 2) * squeeze;
             ctx.globalAlpha = squeeze;
             ctx.drawImage(sprite(type), cx - (CELL * squeeze) / 2, py + (CELL * (1 - squeeze)) / 2, CELL * squeeze, CELL * squeeze);
-            ctx.fillStyle = `rgba(255,255,255,${Math.max(0, 0.9 - t * 1.6)})`;
+            ctx.fillStyle = `rgba(${FLASH},${Math.max(0, 0.9 - t * 1.6)})`;
             ctx.fillRect(cx - (CELL * squeeze) / 2, py, CELL * squeeze, CELL);
             ctx.globalAlpha = 1;
           } else ctx.drawImage(sprite(type), px, py, CELL, CELL);
@@ -520,7 +533,7 @@
         const top = (tr.y0 - HIDDEN) * CELL;
         const bottom = (tr.y1 - HIDDEN) * CELL;
         const grad = ctx.createLinearGradient(0, top, 0, bottom + CELL);
-        grad.addColorStop(0, "rgba(255,255,255,0)");
+        grad.addColorStop(0, tr.color + "00");
         grad.addColorStop(1, tr.color);
         ctx.globalAlpha = tr.life * 0.45;
         ctx.fillStyle = grad;
@@ -544,11 +557,17 @@
         ctx.translate(p.x, p.y);
         ctx.rotate(p.spin);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        // a four-point spark in the piece's colour
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.quadraticCurveTo(p.size * 0.18, p.size * 0.18, 0, p.size * 1.3);
+        }
+        ctx.fill();
         ctx.restore();
       }
       if (fx.flash > 0) {
-        ctx.fillStyle = `rgba(255,220,230,${fx.flash * 0.18})`;
+        ctx.fillStyle = `rgba(${GOLD},${fx.flash * 0.18})`;
         ctx.fillRect(0, 0, W, H);
       }
       ctx.restore();

@@ -7,7 +7,7 @@
   const ids = [...icons.keys()];
   const CELL = { w: 108, h: 106 };
   const EDGE = { x: 14, y: 16 };
-  const ICON = { w: 92, h: 94, mid: 34 }; // mid: the glyph's centre, where selection lines meet
+  const ICON = { w: 92, h: 94, mid: 42 }; // mid: the glyph's centre, where selection lines meet
 
   let saved = store.get("desk", {}); // id → [col, row]: where the visitor put it
   let placed = {}; // id → [col, row]: where it is shown now (saved, fitted to this screen)
@@ -188,6 +188,8 @@
       const rect = { l: Math.min(x, start.x), t: Math.min(y, start.y), r: Math.max(x, start.x), b: Math.max(y, start.y) };
       if (!shown && rect.r - rect.l + rect.b - rect.t < 6) return;
       if (!shown) desktop.append(band), (shown = true);
+      band.classList.toggle("is-left", x < start.x); // which corner you started from
+      band.classList.toggle("is-up", y < start.y);
       Object.assign(band.style, { left: rect.l + "px", top: rect.t + "px", width: rect.r - rect.l + "px", height: rect.b - rect.t + "px" });
       const caught = new Set(base);
       for (const [id, p] of pos) if (p.x < rect.r && p.x + ICON.w > rect.l && p.y < rect.b && p.y + ICON.h > rect.t) caught.add(id);
@@ -225,7 +227,7 @@
             ? `<hr class="ctx-sep">`
             : it.note
             ? `<p class="ctx-note">${it.note}</p>`
-            : `<button type="button" role="menuitem" data-i="${n++}"><span class="ctx-glyph" aria-hidden="true">${it.glyph}</span>${it.label}${it.hint ? `<span class="ctx-hint meta">${it.hint}</span>` : ""}</button>`
+            : `<button type="button" role="menuitem" data-i="${n++}"><svg class="ctx-glyph" aria-hidden="true"><use href="#i-${it.icon}"/></svg>${it.label}${it.hint ? `<span class="ctx-hint meta">${it.hint}</span>` : ""}</button>`
         )
         .join("");
     menu.hidden = false;
@@ -263,18 +265,18 @@
     commit([...list, ...ids.filter((x) => !list.includes(x))]);
   };
   const deskItems = () => [
-    ...(free() ? [{ glyph: "▦", label: "tidy up icons", run: () => ((saved = {}), sfx.play("drop"), commit()) }] : []),
-    { glyph: "⬚", label: "select all icons", hint: "Ctrl+A", run: () => select(ids) },
+    ...(free() ? [{ icon: "tidy", label: "tidy up icons", run: () => ((saved = {}), sfx.play("drop"), commit()) }] : []),
+    { icon: "all", label: "select all icons", hint: "Ctrl+A", run: () => select(ids) },
     "-",
-    { glyph: "☄", label: "summon a comet", run: () => sky.launch(true) },
-    { glyph: settings.sfx ? "♪" : "♩", label: settings.sfx ? "mute click sounds" : "turn on click sounds", run: () => ((settings.sfx = !settings.sfx), store.set("settings", settings), sfx.play("press")) },
-    { glyph: "⚙", label: "settings…", run: () => openWin("settings") },
+    { icon: "comet", label: "summon a comet", run: () => sky.launch(true) },
+    { icon: settings.sfx ? "sound" : "mute", label: settings.sfx ? "mute click sounds" : "turn on click sounds", run: () => ((settings.sfx = !settings.sfx), store.set("settings", settings), sfx.play("press")) },
+    { icon: "gear", label: "settings…", run: () => openWin("settings") },
   ];
   const iconItems = (list) => [
-    { glyph: "↗", label: list.length > 1 ? `open all ${list.length}` : "open", hint: "Enter", run: () => list.forEach(openWin) },
-    ...(free() ? [{ glyph: "↺", label: list.length > 1 ? "reset positions" : "reset position", run: () => resetTo(list) }] : []),
+    { icon: "open", label: list.length > 1 ? `open all ${list.length}` : "open", hint: "Enter", run: () => list.forEach(openWin) },
+    ...(free() ? [{ icon: "reset", label: list.length > 1 ? "reset positions" : "reset position", run: () => resetTo(list) }] : []),
     "-",
-    { glyph: "⬚", label: "select all icons", hint: "Ctrl+A", run: () => select(ids) },
+    { icon: "all", label: "select all icons", hint: "Ctrl+A", run: () => select(ids) },
   ];
 
   // A secret: right-click inside the Summer Triangle for the story behind two of its stars.
@@ -283,7 +285,7 @@
     { note: "They fell in love and forgot their work, so her father set the river of heaven, the Milky Way, between them." },
     { note: "Once a year, on the 7th night of the 7th month, magpies make a bridge and they meet. Some say the bridge is <b>Deneb</b>." },
     "-",
-    { glyph: "✎", label: "write a wish", hint: "tanzaku", run: () => openWin("wish") },
+    { icon: "pen", label: "write a wish", hint: "tanzaku", run: () => openWin("wish") },
   ];
   addEventListener("contextmenu", (e) => {
     const icon = e.target.closest?.(".desk-icon");

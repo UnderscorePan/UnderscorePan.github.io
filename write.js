@@ -10,6 +10,7 @@ const DRAFT_KEY = "comet.writeWork";
 const MAX_IMAGE_WIDTH = 1600;
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const svg = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const today = () => new Date().toLocaleDateString("en-CA");
 const slugify = (s) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_]+/g, "-").replace(/-+/g, "-").slice(0, 50) || "post";
 
@@ -75,13 +76,13 @@ const TOOLS = [
   { label: "I", title: "italic (Ctrl+I)", key: "i", wrap: ["*", "*", "italic"] },
   { label: "S", title: "strikethrough", wrap: ["~~", "~~", "crossed out"] },
   { label: "H", title: "heading", line: "## " },
-  { label: "•", title: "bullet list", line: "- " },
+  { icon: "bullets", title: "bullet list", line: "- " },
   { label: "1.", title: "numbered list", line: "1. " },
-  { label: "❝", title: "quote", line: "> " },
-  { label: "🔗", title: "link (Ctrl+K)", key: "k", ask: "link" },
+  { icon: "quote", title: "quote", line: "> " },
+  { icon: "chain", title: "link (Ctrl+K)", key: "k", ask: "link" },
   { label: "</>", title: "code", wrap: ["`", "`", "code"] },
-  { label: "▶", title: "YouTube video", ask: "video" },
-  { label: "▦", title: "table", block: "| thing | why |\n| --- | --- |\n| one | because |" },
+  { icon: "video", title: "YouTube video", ask: "video" },
+  { icon: "table", title: "table", block: "| thing | why |\n| --- | --- |\n| one | because |" },
   { label: "—", title: "divider", block: "---" },
 ];
 
@@ -167,8 +168,8 @@ function desk(box, token, relock) {
       </div>
       <div class="write-tagchips" aria-label="tags you've used before"></div>
       <div class="write-tools" role="toolbar" aria-label="formatting">
-        ${TOOLS.map((t, i) => `<button type="button" data-tool="${i}" title="${t.title}" aria-label="${t.title}">${esc(t.label)}</button>`).join("")}
-        <label class="write-image" title="add images (or paste / drop them in the text)">🖼<input type="file" accept="image/*" multiple hidden></label>
+        ${TOOLS.map((t, i) => `<button type="button" data-tool="${i}" title="${t.title}" aria-label="${t.title}">${t.icon ? svg(t.icon) : esc(t.label)}</button>`).join("")}
+        <label class="write-image" title="add images (or paste / drop them in the text)">${svg("image")}<input type="file" accept="image/*" multiple hidden></label>
         <button type="button" class="write-toggle" data-act="preview">preview</button>
       </div>
       <div class="write-panes">

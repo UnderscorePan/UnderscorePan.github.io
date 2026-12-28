@@ -257,11 +257,20 @@
         <em>${it.plays ? `${fmt(it.plays)}×` : ago(it.at)}</em></li>`).join("");
   }
 
+  // The song in the air is a comet over deep space: fixed little stars, and a tail that fades to the left of the head.
+  const HERO_STARS = Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 137.5) % 760}" cy="${(i * 53.7) % 200}" r="${[0.5, 0.7, 1.1][i % 3]}" opacity="${0.25 + (i % 5) * 0.12}"/>`).join("");
+  const HERO_SKY = `
+    <svg class="hero-stars" viewBox="0 0 760 200" preserveAspectRatio="xMidYMid slice" fill="var(--paper)" aria-hidden="true">${HERO_STARS}</svg>
+    <svg class="hero-comet" viewBox="0 0 340 120" aria-hidden="true"><defs>
+      <linearGradient id="hc-tail" gradientUnits="userSpaceOnUse" x1="300" y1="34" x2="0" y2="100"><stop offset="0" stop-color="var(--comet-core)"/><stop offset=".3" stop-color="var(--comet-glow)" stop-opacity=".55"/><stop offset="1" stop-color="var(--comet-tail)" stop-opacity="0"/></linearGradient></defs>
+      <path d="M302 29C200 44 90 72 0 116C100 82 210 56 304 39A5 5 0 0 0 302 29Z" fill="url(#hc-tail)"/><path d="M296 30L30 78M298 38L70 112" stroke="url(#hc-tail)" stroke-width="1"/>
+      <circle cx="302" cy="34" r="4.5" fill="var(--comet-core)"/><path d="M302 12Q304 32 324 34Q304 36 302 56Q300 36 280 34Q300 32 302 12Z" fill="var(--comet-core)"/></svg>`;
+
   function renderTonight(box, now, listens, total) {
     const p = patterns(listens);
     const hero = now
       ? `<div class="m-hero ${now.live ? "is-live" : ""}">
-          ${coverTag(now, "cover hero-bg")}
+          ${coverTag(now, "cover hero-bg")}${HERO_SKY}
           <div class="hero-row">
             ${link(now.url, coverTag(now, "cover hero-art"), "hero-art-link")}
             <div class="hero-text">
@@ -271,18 +280,18 @@
             </div>
           </div>
         </div>`
-      : `<div class="m-hero"><p class="hero-state">the skies are quiet tonight ✦</p></div>`;
+      : `<div class="m-hero">${HERO_SKY}<p class="hero-state">the skies are quiet tonight ✦</p></div>`;
 
     const chips = [
       ["songs today", fmt(p.today)],
       ["listened this week", hoursText(p.weekMinutes)],
-      ["day streak", `${p.streak} ${p.streak >= 3 ? "🔥" : "✦"}`],
+      ["day streak", `${p.streak} <svg aria-hidden="true"><use href="#${p.streak >= 3 ? "i-comet" : "i-star"}"/></svg>`],
       ["after dark", `${Math.round(p.nightShare * 100)}%`],
     ].map(([label, value]) => `<div class="m-chip"><b>${value}</b><span>${label}</span></div>`).join("");
 
     const loop = p.onLoop
       ? `<div class="m-loop">
-          ${coverTag(p.onLoop.first, "cover loop-art")}
+          <span class="loop-disc">${coverTag(p.onLoop.first, "cover loop-art")}</span>
           <div><p class="kicker-sm">on loop this week</p>
             <b>${link(p.onLoop.first.url, esc(p.onLoop.first.track))}</b>
             <p class="dim">${esc(p.onLoop.first.artist)} · played ${p.onLoop.count}× · ${hoursText(p.onLoop.minutes)}</p></div>
@@ -319,17 +328,20 @@
     const max = Math.max(...hours, 1);
     const bars = hours.map((n, h) => {
       const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
-      const r0 = 52, r1 = 52 + 4 + (n / max) * 46;
+      const r0 = 52, r1 = 52 + 3 + (n / max) * 34;
       const night = h >= 22 || h < 5;
       return `<line x1="${110 + Math.cos(a) * r0}" y1="${110 + Math.sin(a) * r0}" x2="${110 + Math.cos(a) * r1}" y2="${110 + Math.sin(a) * r1}"
         class="${h === peak ? "peak" : night ? "night" : "day"}"><title>${hourLabel(h)} · ${n} listens</title></line>`;
     }).join("");
     const labels = [[0, "12am"], [6, "6am"], [12, "12pm"], [18, "6pm"]].map(([h, t]) => {
       const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
-      return `<text x="${110 + Math.cos(a) * 112}" y="${110 + Math.sin(a) * 112 + 3}">${t}</text>`;
+      return `<text x="${110 + Math.cos(a) * 121}" y="${110 + Math.sin(a) * 115 + 4}">${t}</text>`;
     }).join("");
-    return `<svg class="clock" viewBox="-14 -14 248 248">
-      <circle cx="110" cy="110" r="48" class="clock-face"/>${bars}${labels}</svg>`;
+    const at = (peak / 24) * Math.PI * 2 - Math.PI / 2;
+    const [cx, cy] = [110 + Math.cos(at) * 93, 110 + Math.sin(at) * 93];
+    return `<svg class="clock" viewBox="-28 -14 276 248">
+      <circle cx="110" cy="110" r="103" class="clock-face"/><circle cx="110" cy="110" r="103" class="clock-ring"/><circle cx="110" cy="110" r="48" class="clock-ring"/>${bars}
+      <path class="clock-comet" transform="translate(${cx} ${cy})" d="M0-10Q1.200-1.200 10 0Q1.200 1.200 0 10Q-1.200 1.200-10 0Q-1.200-1.200 0-10Z"/>${labels}</svg>`;
   }
 
   function renderRhythm(box, listens) {
@@ -355,11 +367,11 @@
           <span class="week-bar" style="--h:${(d.minutes / maxDay) * 100}%"></span>
           <small>${d.label}</small></div>`).join("")}</div>
       <h4 class="m-h">into lately</h4>
-      <div class="genres"><p class="dim">tuning in…</p></div>`;
+      <div class="genres"><p class="dim is-tuning">tuning in…</p></div>`;
     const row = $(".genres", box);
     data.genres().then((gs) => {
       row.innerHTML = gs.length
-        ? gs.map((g, i) => `<span class="genre${i === 0 ? " is-top" : ""}">${esc(g.name)}<em>${Math.round(g.share * 100)}%</em></span>`).join("")
+        ? gs.map((g, i) => `<span class="genre${i === 0 ? " is-top" : ""}" style="--share:${(g.share / gs[0].share).toFixed(2)}">${esc(g.name)}<em>${Math.round(g.share * 100)}%</em></span>`).join("")
         : `<p class="dim">no genres tagged this month yet ✦</p>`;
     }, () => (row.innerHTML = `<p class="dim">genres are out of reach right now ✦</p>`));
   }
@@ -400,7 +412,7 @@
         body.innerHTML = chartsBody(recentCharts(listens), `from my last ${plural(listens.length, "listen")}`);
         return hydrate(body);
       }
-      body.innerHTML = `<p class="dim m-empty">tuning in…</p>`;
+      body.innerHTML = `<p class="dim m-empty is-tuning">tuning in…</p>`;
       data.charts(range).then((c) => {
         body.innerHTML = chartsBody(c);
         hydrate(body);

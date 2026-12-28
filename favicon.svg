@@ -1,20 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="t" x1="6" y1="58" x2="44" y2="20" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#3d7bff" stop-opacity="0"/>
-      <stop offset=".55" stop-color="#7cc2ff" stop-opacity=".75"/>
-      <stop offset="1" stop-color="#e8f6ff"/>
-    </linearGradient>
-    <radialGradient id="h" cx="44" cy="20" r="13" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#fff"/>
-      <stop offset=".45" stop-color="#bfe6ff"/>
-      <stop offset="1" stop-color="#62e3ff" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="#0d1850"/>
-  <path d="M6 58 L38 16 Q46 11 50 18 Q53 25 46 28 Z" fill="url(#t)"/>
-  <circle cx="44" cy="20" r="13" fill="url(#h)"/>
-  <circle cx="44" cy="20" r="6.5" fill="#fff"/>
-  <path d="M15 14l1.3 3.2 3.2 1.3-3.2 1.3L15 23l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#ffd86b"/>
-  <circle cx="52" cy="48" r="1.6" fill="#7cc2ff"/>
+  <defs><linearGradient id="t" x1="42" y1="22" x2="4" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#a9dcec" stop-opacity=".8"/><stop offset="1" stop-color="#3d7bff" stop-opacity="0"/></linearGradient></defs>
+  <rect width="64" height="64" fill="#08090d"/>
+  <path d="M39 17C28 28 14 42 0 64C22 50 36 36 47 25Z" fill="url(#t)"/>
+  <path d="M43 1Q45.6 18.4 63 21Q45.6 23.6 43 41Q40.4 23.6 23 21Q40.4 18.4 43 1Z" fill="#fff"/>
+  <path d="M15 8Q15.78 13.22 21 14Q15.78 14.78 15 20Q14.22 14.78 9 14Q14.22 13.22 15 8Z" fill="#cfa077"/>
 </svg>
